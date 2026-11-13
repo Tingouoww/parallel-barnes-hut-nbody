@@ -1,6 +1,8 @@
 /build/
 /bh
 /bh_double
+/bh_nofmad
+/bh_double_nofmad
 *.o
 *.d
 *.csv

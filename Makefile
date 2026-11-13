@@ -4,6 +4,10 @@
 #   make PRECISION=double     build ./bh_double
 #   make ARCH=native          add -march=native (only if every node has the same CPU)
 #   make CUDA=1               also compile src/cuda/*.cu and enable --backend cuda
+#   make CUDA=1 CUDA_ARCH=sm_XX   target another GPU architecture (default sm_86)
+#   make CUDA=1 CUDA_FMAD=false   no fused multiply-add on the GPU: ./bh_nofmad, whose results
+#                                 match the sequential backend digit for digit
+#   make test-cuda            build ./bh_nofmad, then run the validation tests on the cuda backend
 #   make test                 build, then run the validation tests
 #   make clean
 
@@ -13,12 +17,14 @@ CUDA_HOME ?= /usr/local/cuda
 PRECISION ?= float
 ARCH      ?=
 CUDA      ?= 0
+CUDA_ARCH ?= sm_86
+CUDA_FMAD ?= true
 
 CXXFLAGS  ?= -O3 -std=c++17 -Wall -Wextra
 CXXFLAGS  += -fopenmp
 CPPFLAGS  += -Iinclude
 LDFLAGS   += -fopenmp
-NVCCFLAGS ?= -O3 -std=c++17
+NVCCFLAGS ?= -O3 -std=c++17 -arch=$(CUDA_ARCH) -fmad=$(CUDA_FMAD)
 
 ifneq ($(ARCH),)
 CXXFLAGS += -march=$(ARCH)
@@ -38,12 +44,16 @@ BUILD    := $(BUILD)-cuda
 CPPFLAGS += -DBH_CUDA
 CU_SRCS  := $(wildcard src/cuda/*.cu)
 LDLIBS   += -L$(CUDA_HOME)/lib64 -lcudart
+ifeq ($(CUDA_FMAD),false)
+BUILD    := $(BUILD)-nofmad
+BIN      := $(BIN)_nofmad
+endif
 endif
 
 OBJS := $(SRCS:%.cpp=$(BUILD)/%.o) $(CU_SRCS:%.cu=$(BUILD)/%.o)
 DEPS := $(OBJS:.o=.d)
 
-.PHONY: all test clean
+.PHONY: all test test-cuda clean
 all: $(BIN)
 
 $(BIN): $(OBJS)
@@ -55,12 +65,17 @@ $(BUILD)/%.o: %.cpp
 
 $(BUILD)/%.o: %.cu
 	@mkdir -p $(dir $@)
-	$(NVCC) $(CPPFLAGS) $(NVCCFLAGS) -c $< -o $@
+	$(NVCC) $(CPPFLAGS) $(NVCCFLAGS) -MMD -MP -c $< -o $@
 
 test: $(BIN)
 	BH=./$(BIN) bash tests/run_tests.sh
 
+# The comparison with the sequential backend is exact, so it needs CUDA_FMAD=false.
+test-cuda:
+	$(MAKE) CUDA=1 CUDA_FMAD=false PRECISION=$(PRECISION)
+	BH=./$(BIN)_nofmad CONFIGS="--backend cuda;--backend cuda --build lock" bash tests/run_tests.sh
+
 clean:
-	rm -rf build bh bh_double
+	rm -rf build bh bh_double bh_nofmad bh_double_nofmad
 
 -include $(DEPS)
