@@ -7,7 +7,8 @@
 #   make CUDA=1 CUDA_ARCH=sm_XX   target another GPU architecture (default sm_86)
 #   make CUDA=1 CUDA_FMAD=false   no fused multiply-add on the GPU: ./bh_nofmad, whose results
 #                                 match the sequential backend digit for digit
-#   make test-cuda            build ./bh_nofmad, then run the validation tests on the cuda backend
+#   make test-cuda            build ./bh_nofmad, then test the GPU primitives (prefix sum, radix
+#                             sort) and run the validation tests on the cuda backend
 #   make test                 build, then run the validation tests
 #   make clean
 
@@ -48,6 +49,8 @@ ifeq ($(CUDA_FMAD),false)
 BUILD    := $(BUILD)-nofmad
 BIN      := $(BIN)_nofmad
 endif
+# Unit tests of the GPU prefix sum and radix sort.
+PRIM_TEST := $(BUILD)/tests/test_cuda_primitives
 endif
 
 OBJS := $(SRCS:%.cpp=$(BUILD)/%.o) $(CU_SRCS:%.cu=$(BUILD)/%.o)
@@ -67,15 +70,22 @@ $(BUILD)/%.o: %.cu
 	@mkdir -p $(dir $@)
 	$(NVCC) $(CPPFLAGS) $(NVCCFLAGS) -MMD -MP -c $< -o $@
 
+$(PRIM_TEST): $(BUILD)/tests/test_cuda_primitives.o $(BUILD)/src/cuda/primitives.o
+	$(CXX) $(LDFLAGS) $^ $(LDLIBS) -o $@
+
+.PHONY: primitives-test
+primitives-test: $(PRIM_TEST)
+	./$(PRIM_TEST)
+
 test: $(BIN)
 	BH=./$(BIN) bash tests/run_tests.sh
 
 # The comparison with the sequential backend is exact, so it needs CUDA_FMAD=false.
 test-cuda:
-	$(MAKE) CUDA=1 CUDA_FMAD=false PRECISION=$(PRECISION)
+	$(MAKE) CUDA=1 CUDA_FMAD=false PRECISION=$(PRECISION) all primitives-test
 	BH=./$(BIN)_nofmad CONFIGS="--backend cuda;--backend cuda --build lock" bash tests/run_tests.sh
 
 clean:
 	rm -rf build bh bh_double bh_nofmad bh_double_nofmad
 
--include $(DEPS)
+-include $(DEPS) $(PRIM_TEST).d
