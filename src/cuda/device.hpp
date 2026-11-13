@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <stdexcept>
 #include <string>
+#include <utility>
 
 #include <cuda_runtime.h>
 
@@ -56,6 +57,11 @@ public:
     // Device to host. Blocks until the kernels launched before it have finished.
     void download(T* dst, std::size_t n) const {
         if (n > 0) BH_CUDA_CHECK(cudaMemcpy(dst, ptr_, n * sizeof(T), cudaMemcpyDeviceToHost));
+    }
+
+    void swap(DeviceBuffer& other) {
+        std::swap(ptr_, other.ptr_);
+        std::swap(capacity_, other.capacity_);
     }
 
 private:

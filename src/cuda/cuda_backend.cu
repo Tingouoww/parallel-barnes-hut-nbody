@@ -2,17 +2,25 @@
 // box, the force calculation and the integration run there. The tree is still
 // built on the CPU (--build seq | lock) and its centre of mass computed there,
 // then both are copied to the device every time step.
+//
+// --force selects the force calculation: "seq" walks the tree for the
+// particles in their original order; "sort" first puts the particles in
+// Morton order on the GPU every step, so that the threads of a warp handle
+// neighbouring particles.
 #include <chrono>
 #include <cstdint>
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include <omp.h>
 
 #include "bh/backend.hpp"
 #include "bh/stages.hpp"
 #include "kernels.hpp"
+#include "primitives.hpp"
 
 namespace bh {
 namespace {
@@ -31,7 +39,10 @@ public:
         else if (opt.build == "lock") build_ = build_tree_lock;
         else throw std::runtime_error("unknown tree build strategy '" + opt.build +
                                       "' for the cuda backend (available: seq, lock)");
-        if (opt.force != "seq") throw std::runtime_error("--force strategies need --backend omp");
+        if (opt.force == "sort") sort_ = true;
+        else if (opt.force != "seq")
+            throw std::runtime_error("unknown force strategy '" + opt.force +
+                                     "' for the cuda backend (available: seq, sort)");
         if (opt.threads > 0) omp_set_num_threads(opt.threads);
 
         int devices = 0;
@@ -67,6 +78,7 @@ public:
         ax_.download(host_.ax.data(), n);
         ay_.download(host_.ay.data(), n);
         az_.download(host_.az.data(), n);
+        m_.download(host_.m.data(), n);
         cost_.download(host_.cost.data(), n);
         out = host_;
     }
@@ -75,10 +87,13 @@ public:
 
     void build_tree() override {
         const std::size_t n = host_.size();
+        const auto start = Clock::now();
+        if (sort_) sort_particles();
         const auto t0 = Clock::now();
         x_.download(host_.x.data(), n);
         y_.download(host_.y.data(), n);
         z_.download(host_.z.data(), n);
+        if (sort_) m_.download(host_.m.data(), n);  // the masses moved with the particles
         const auto t1 = Clock::now();
         build_(host_, box_, tree_);
         const auto t2 = Clock::now();
@@ -88,6 +103,7 @@ public:
         next_.upload(tree_.next.data(), n);
         key_.upload(tree_.key.data(), n);
         const auto t3 = Clock::now();
+        build_sort_s_ = seconds(start, t0);
         build_download_s_ = seconds(t0, t1);
         build_cpu_s_ = seconds(t1, t2);
         build_upload_s_ = seconds(t2, t3);
@@ -129,7 +145,8 @@ public:
 
     // The hybrid flow splits into host work and transfers.
     std::vector<std::pair<std::string, double>> stage_parts() const override {
-        return {{"build: positions to host", build_download_s_},
+        return {{"build: sort particles (gpu)", build_sort_s_},
+                {"build: positions to host", build_download_s_},
                 {"build: cpu tree build", build_cpu_s_},
                 {"build: tree to device", build_upload_s_},
                 {"com: cpu centre of mass", com_cpu_s_},
@@ -144,7 +161,27 @@ private:
                 ax_.data(), ay_.data(), az_.data(), m_.data(),  cost_.data(), static_cast<int>(host_.size())};
     }
 
+    // Puts the particles in Morton order: sorts (key, index) pairs, then
+    // gathers every array that carries state from one step to the next.
+    // Accelerations and costs are recomputed before they are read.
+    void sort_particles() {
+        const std::size_t n = host_.size();
+        Octree root;
+        root.set_root(box_);
+        sort_key_.reserve(n);
+        sort_index_.reserve(n);
+        tmp_.reserve(n);
+        cuda::morton_keys(particles(), root, sort_key_.data(), sort_index_.data());
+        sorter_.sort(sort_key_.data(), sort_index_.data(), n);
+        for (DeviceBuffer<real>* a : {&x_, &y_, &z_, &vx_, &vy_, &vz_, &m_}) {
+            cuda::gather(a->data(), tmp_.data(), sort_index_.data(), static_cast<int>(n));
+            a->swap(tmp_);
+        }
+        cuda::sync("particle sort");
+    }
+
     Params prm_;
+    bool sort_ = false;
     void (*build_)(const Particles&, const BBox&, Octree&) = nullptr;
 
     // Host side: the tree, and a copy of the particles for building it
@@ -161,8 +198,14 @@ private:
     DeviceBuffer<real> size_, mass_, comx_, comy_, comz_;
     DeviceBuffer<real> scratch_;
 
+    // Particle sort.
+    cuda::RadixSort sorter_;
+    DeviceBuffer<std::uint64_t> sort_key_;
+    DeviceBuffer<std::uint32_t> sort_index_;
+    DeviceBuffer<real> tmp_;
+
     // Parts of the last build and centre-of-mass stages, in seconds.
-    double build_download_s_ = 0, build_cpu_s_ = 0, build_upload_s_ = 0;
+    double build_sort_s_ = 0, build_download_s_ = 0, build_cpu_s_ = 0, build_upload_s_ = 0;
     double com_cpu_s_ = 0, com_upload_s_ = 0;
 };
 

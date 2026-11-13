@@ -86,10 +86,19 @@ for config in "${configs[@]}"; do
             args=(--dist $dist --n 20000 --steps 6 --theta 0.5)
             want=$(results --backend seq "${args[@]}")
             got=$(results "$@" "${args[@]}")
+            name="identical to seq"
+            # A strategy that reorders the particles validates a different
+            # sample and sums the energy in another order: only the tree and
+            # the number of interactions can be compared exactly.
+            if [[ "$config" == *"--force sort"* ]]; then
+                want=$(grep '^step' <<<"$want")
+                got=$(grep '^step' <<<"$got")
+                name="same nodes and interactions as seq"
+            fi
             if [ -n "$want" ] && [ "$want" = "$got" ]; then
-                ok "[$config] $dist, identical to seq"
+                ok "[$config] $dist, $name"
             else
-                bad "[$config] $dist, identical to seq" "$(diff <(echo "$want") <(echo "$got") | head -8)"
+                bad "[$config] $dist, $name" "$(diff <(echo "$want") <(echo "$got") | head -8)"
             fi
         done
     fi

@@ -4,6 +4,7 @@
 
 #include <cstdint>
 
+#include "bh/octree.hpp"
 #include "bh/types.hpp"
 #include "device.hpp"
 
@@ -34,5 +35,12 @@ void integrate(const ParticleView& p, real dt_kick, real dt_drift);
 // Barnes-Hut tree walk, one thread per particle, same rule and same order of
 // interactions as bh::force_on_particle. Writes ax/ay/az and cost.
 void forces(const ParticleView& p, const TreeView& tree, const Params& prm);
+
+// key[i] = Morton key of particle i in the root cube of `root` (as
+// Octree::morton_key), index[i] = i.
+void morton_keys(const ParticleView& p, const Octree& root, std::uint64_t* key, std::uint32_t* index);
+
+// dst[i] = src[index[i]].
+void gather(const real* src, real* dst, const std::uint32_t* index, int n);
 
 }  // namespace bh::cuda
