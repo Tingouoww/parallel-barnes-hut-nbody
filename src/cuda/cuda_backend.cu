@@ -127,6 +127,15 @@ public:
         return s;
     }
 
+    // The hybrid flow splits into host work and transfers.
+    std::vector<std::pair<std::string, double>> stage_parts() const override {
+        return {{"build: positions to host", build_download_s_},
+                {"build: cpu tree build", build_cpu_s_},
+                {"build: tree to device", build_upload_s_},
+                {"com: cpu centre of mass", com_cpu_s_},
+                {"com: masses to device", com_upload_s_}};
+    }
+
     const Octree* host_tree() const override { return &tree_; }
 
 private:

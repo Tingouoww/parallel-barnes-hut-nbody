@@ -9,6 +9,7 @@
 #include <fstream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <omp.h>
@@ -153,6 +154,7 @@ int run(const Config& c) {
     }
 
     std::vector<double> history[5], totals;
+    std::vector<std::pair<std::string, std::vector<double>>> parts;  // backend->stage_parts()
     double energy0 = 0;
     bool have_energy0 = false;
     bool failed = false;
@@ -197,6 +199,11 @@ int run(const Config& c) {
         if (step >= c.warmup) {
             for (int s = 0; s < 5; ++s) history[s].push_back(t[s]);
             totals.push_back(total);
+            const auto step_parts = backend->stage_parts();
+            if (parts.empty())
+                for (const auto& part : step_parts) parts.push_back({part.first, {}});
+            for (std::size_t k = 0; k < step_parts.size() && k < parts.size(); ++k)
+                parts[k].second.push_back(step_parts[k].second);
         }
 
         if (!c.quiet) {
@@ -257,6 +264,10 @@ int run(const Config& c) {
                     total_median > 0 ? 100.0 * m / total_median : 0.0);
     }
     std::printf("  %-10s %.6f\n", "total", total_median);
+    if (!parts.empty()) {
+        std::printf("parts of the stages above (median seconds per step)\n");
+        for (const auto& part : parts) std::printf("  %-28s %.6f\n", part.first.c_str(), median(part.second));
+    }
     if (failed) {
         std::printf("VALIDATION FAILED\n");
         return 2;
