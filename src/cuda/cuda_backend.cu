@@ -3,10 +3,13 @@
 // built on the CPU (--build seq | lock) and its centre of mass computed there,
 // then both are copied to the device every time step.
 //
-// --force selects the force calculation: "seq" walks the tree for the
-// particles in their original order; "sort" first puts the particles in
-// Morton order on the GPU every step, so that the threads of a warp handle
-// neighbouring particles.
+// --force selects the force calculation, as options joined by '+':
+//   seq        one thread per particle, each with its own stack (the default)
+//   sort       put the particles in Morton order on the GPU every step, so
+//              that the threads of a warp handle neighbouring particles
+//   warp       warp-cooperative walk with one stack per warp
+//   warp-ref   the host reference of the warp-cooperative walk (validation)
+// for instance --force sort+warp.
 #include <chrono>
 #include <cstdint>
 #include <memory>
@@ -39,10 +42,18 @@ public:
         else if (opt.build == "lock") build_ = build_tree_lock;
         else throw std::runtime_error("unknown tree build strategy '" + opt.build +
                                       "' for the cuda backend (available: seq, lock)");
-        if (opt.force == "sort") sort_ = true;
-        else if (opt.force != "seq")
-            throw std::runtime_error("unknown force strategy '" + opt.force +
-                                     "' for the cuda backend (available: seq, sort)");
+        for (std::size_t begin = 0; begin <= opt.force.size();) {
+            std::size_t end = opt.force.find('+', begin);
+            if (end == std::string::npos) end = opt.force.size();
+            const std::string name = opt.force.substr(begin, end - begin);
+            if (name == "sort") sort_ = true;
+            else if (name == "warp") walk_ = Walk::warp;
+            else if (name == "warp-ref") walk_ = Walk::warp_reference;
+            else if (name != "seq")
+                throw std::runtime_error("unknown force option '" + name + "' for the cuda backend "
+                                         "(available: seq, sort, warp, warp-ref, joined by '+')");
+            begin = end + 1;
+        }
         if (opt.threads > 0) omp_set_num_threads(opt.threads);
 
         int devices = 0;
@@ -126,7 +137,18 @@ public:
     void compute_forces() override {
         const cuda::TreeView tree{child_.data(), size_.data(), mass_.data(), comx_.data(),
                                   comy_.data(), comz_.data(), next_.data(),  key_.data()};
-        cuda::forces(particles(), tree, prm_);
+        if (walk_ == Walk::warp_reference) {
+            // host_ has the positions (and masses) of this step from build_tree.
+            const std::size_t n = host_.size();
+            cuda::forces_warp_reference(host_, tree_, prm_);
+            ax_.upload(host_.ax.data(), n);
+            ay_.upload(host_.ay.data(), n);
+            az_.upload(host_.az.data(), n);
+            cost_.upload(host_.cost.data(), n);
+            return;
+        }
+        if (walk_ == Walk::warp) cuda::forces_warp(particles(), tree, prm_);
+        else cuda::forces(particles(), tree, prm_);
         cuda::sync("force calculation");
     }
 
@@ -182,6 +204,7 @@ private:
 
     Params prm_;
     bool sort_ = false;
+    enum class Walk { independent, warp, warp_reference } walk_ = Walk::independent;
     void (*build_)(const Particles&, const BBox&, Octree&) = nullptr;
 
     // Host side: the tree, and a copy of the particles for building it

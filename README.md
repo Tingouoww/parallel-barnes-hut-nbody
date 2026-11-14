@@ -18,7 +18,7 @@ NYCU Parallel Programming (2026 Fall) 期末專題：三維重力 Barnes-Hut N �
 | CUDA：混合版本（CPU 建樹與質心計算後傳到 GPU，分段計時） | 完成 |
 | CUDA：prefix sum、radix sort（自行實作，含單元測試） | 完成 |
 | CUDA：受力計算依 Morton 順序處理粒子（`--force sort`） | 完成 |
-| CUDA：受力計算的 warp 協同走訪 | 未開始 |
+| CUDA：受力計算的 warp 協同走訪（`--force warp`），含 CPU 參考實作 | 完成 |
 | CUDA：質心計算、Morton 建樹 | 未開始 |
 
 ## 編譯與執行
@@ -38,7 +38,7 @@ make test-cuda          # 以 CUDA_FMAD=false 編譯 ./bh_nofmad，測試 GPU pr
 ./bh --dist plummer --n 100000 --steps 10 --theta 0.5
 ./bh --dist collision --n 20000 --steps 5 --validate-every 1 --check-tree
 ./bh --backend omp --build lock --threads 8 --n 1000000 --steps 5 --warmup 1 --csv results.csv
-./bh --backend cuda --build lock --force sort --n 1000000 --steps 6 --warmup 1
+./bh --backend cuda --build lock --force sort+warp --n 1000000 --steps 6 --warmup 1
 ```
 
 `./bh --help` 列出所有選項。常用的：
@@ -51,7 +51,7 @@ make test-cuda          # 以 CUDA_FMAD=false 編譯 ./bh_nofmad，測試 GPU pr
 | `--theta`、`--dt`、`--eps` | 開啟準則 θ、時間步長、軟化長度 | 0.5、0.01、0.01 |
 | `--backend` | `seq`、`omp`、`cuda` | `seq` |
 | `--build` | `omp` 後端的建樹策略：`seq`、`lock`；`cuda` 後端（混合版本）在 CPU 上建樹時也用這個選項 | `seq` |
-| `--force` | `omp` 後端的受力計算策略：`seq`。`cuda` 後端：`seq`（依原始索引順序）、`sort`（每步先把粒子依 Morton 順序重排） | `seq` |
+| `--force` | `omp` 後端的受力計算策略：`seq`。`cuda` 後端：`seq`（依原始索引順序、各 thread 獨立走訪）、`sort`（每步先把粒子依 Morton 順序重排）、`warp`（warp 協同走訪），可用 `+` 組合，如 `sort+warp` | `seq` |
 | `--threads` | `omp` 後端的執行緒數（`cuda` 後端搭配 `--build lock` 時亦同） | OpenMP 預設 |
 | `--validate-every K` | 每 K 步與 O(N²) 直接加總比較（不計時） | 0（關閉） |
 | `--check-tree` | 驗證時一併檢查樹結構 | 關閉 |
@@ -82,6 +82,7 @@ src/
     forces.cu           受力計算 kernel
     primitives.hpp/.cu  prefix sum（Scan）、radix sort（RadixSort）
     reorder.cu          粒子的 Morton 碼、依排序結果重排粒子陣列
+    warp_reference.cu   warp 協同走訪在 CPU 上的參考實作（驗證用）
     cuda_backend.cu     Backend 實作（混合版本）
 tests/
   run_tests.sh      驗證測試（make test）
@@ -121,6 +122,10 @@ tests/
 
 **粒子排序（`--force sort`）**：Q3 的第一個開關。每步在建樹前於 GPU 上計算粒子的 Morton 碼（算式與 `Octree::morton_key` 相同，鍵值與 CPU 建樹算出的逐位元一致）、以 radix sort 排序（鍵值, 索引），再依結果重排位置、速度與質量，之後 thread i 處理的就是 Morton 順序的第 i 個粒子。粒子的編號因此每步改變；樹的空間分割不變，節點數與交互作用總數和未排序時相同。排序時間列在 `build: sort particles (gpu)`。
 
+**warp 協同走訪（`--force warp`）**：Q3 的第二個開關，可與 `sort` 分別開關。同一個 warp 的 32 個 thread（連續的 32 個粒子）共用一個放在 shared memory 的走訪堆疊。只要其中任一個粒子需要展開某節點（節點太近，或節點包含該粒子），整個 warp 就一起展開；全部都接受時才用質心近似。這樣 warp 內的控制流程一致，代價是部分 thread 多算了交互作用，因此每粒子交互作用次數會增加、誤差只會變小。堆疊的每一項是（節點, 該深度取八分區用的位移, 每個 lane 一個位元的遮罩：節點是否包含該 lane 的粒子）。
+
+展開的節點與循序版本不同，所以另外用 `--force warp-ref` 驗證：它在 CPU 上對每 32 個連續粒子模擬相同的規則與相同的交互作用順序（`warp_reference.cu`，循序、很慢，只供驗證）。`make test-cuda` 要求 `warp` 與 `warp-ref`、`sort+warp` 與 `sort+warp-ref` 的結果逐位數相同。
+
 **平行基本元件（`primitives.cu`，不使用 Thrust / CUB）**：
 
 - `Scan`：32 位元計數的 exclusive prefix sum。每個 block 在 shared memory 內掃描 1024 個元素，各 block 的總和遞迴掃描後再加回去。
@@ -128,7 +133,7 @@ tests/
 
 每個階段返回前都會同步，驅動器的計時包含 kernel 的執行時間。後端另外透過 `Backend::stage_parts()` 回報建樹與質心計算階段內「複製到主機／CPU 計算／傳到裝置」各段的秒數，驅動器印在 summary 下方（目前不寫入 CSV）。`store()` 把位置、速度、加速度與 `cost` 複製回主機供驗證，不列入計時。
 
-**與循序版本的比較**：nvcc 預設會把乘加合併成 FMA，結果與 CPU 只差在最後幾個位元（誤差統計一致到三位有效數字左右）。以 `CUDA_FMAD=false` 編譯時，節點數、交互作用次數、誤差與能量和循序後端逐位數相同，`make test-cuda` 用這個方式驗證（`--force sort` 會改變粒子編號，只比對節點數與交互作用次數）。兩種編譯方式的執行時間沒有可見差異。
+**與循序版本的比較**：nvcc 預設會把乘加合併成 FMA，結果與 CPU 只差在最後幾個位元（誤差統計一致到三位有效數字左右）。以 `CUDA_FMAD=false` 編譯時，節點數、交互作用次數、誤差與能量和循序後端逐位數相同，`make test-cuda` 用這個方式驗證（`--force sort` 會改變粒子編號，只比對節點數與交互作用次數；`warp` 則與 `warp-ref` 比對）。兩種編譯方式的執行時間沒有可見差異。
 
 ## 設計說明
 
@@ -182,14 +187,17 @@ CUDA 混合版本（RTX 3060，N = 10⁶，Plummer，θ = 0.5，單精度，每�
 
 未排序時受力計算約快 19 倍（N = 20000 時約 38 倍），傳輸時間（約 4 ms）遠小於 CPU 建樹與質心計算。
 
-粒子排序的效果（同一台機器，N = 10⁶，θ = 0.5，`--build lock` 16 執行緒，每步時間的中位數，秒）：
+Q3 兩個開關的效果（同一台機器，N = 10⁶，θ = 0.5，`--build lock` 16 執行緒）。每格是受力計算每步時間的中位數（秒），括號內是每粒子交互作用次數：
 
-| 分布 | 受力計算 `--force seq` | 受力計算 `--force sort` | 倍數 | GPU 排序與重排 | CPU 建樹 seq → sort |
-|---|---|---|---|---|---|
-| uniform | 0.787 | 0.099 | 7.9 | 0.009 | 0.008 → 0.004 |
-| plummer | 0.980 | 0.234 | 4.2 | 0.009 | 0.010 → 0.005 |
-| collision | 0.906 | 0.202 | 4.5 | 0.009 | 0.009 → 0.006 |
+| 分布 | `seq` | `warp` | `sort` | `sort+warp` |
+|---|---|---|---|---|
+| uniform | 0.769（853） | 0.700（18146） | 0.098（853） | 0.038（1613） |
+| plummer | 0.950（2073） | 0.822（22415） | 0.232（2073） | 0.066（2985） |
+| collision | 0.876（1986） | 0.716（20047） | 0.198（1986） | 0.064（2897） |
 
-排序後 CPU 建樹也變快（粒子依空間順序插入）。這裡的受力計算倍數同時包含走訪路徑相近與記憶體存取連續兩種效果，尚未以 Nsight Compute 分開量測。
+- 排序使受力計算快 4 到 8 倍；每步的排序與重排花 9 ms，排序後 CPU 建樹也從約 9 ms 降到約 5 ms（粒子依空間順序插入）。
+- 排序後再開 warp 協同走訪，交互作用多 1.4 到 1.9 倍，但時間再降為 1/2.6 到 1/3.5。
+- 未排序時 warp 內的粒子散布在整個空間，協同走訪幾乎每個節點都得展開（交互作用多 10 到 20 倍），時間只略有改善：兩個開關要一起用才有意義。
+- 以上只有時間與交互作用次數；分支效率等 Nsight Compute 指標尚未量測。
 
 GPU 基本元件（RTX 3060，隨機資料）：prefix sum 10⁶ 個元素 0.06 ms、10⁷ 個 0.5 ms；radix sort 10⁶ 筆 9 ms、10⁷ 筆 96 ms。

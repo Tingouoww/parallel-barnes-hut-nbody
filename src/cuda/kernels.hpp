@@ -36,6 +36,16 @@ void integrate(const ParticleView& p, real dt_kick, real dt_drift);
 // interactions as bh::force_on_particle. Writes ax/ay/az and cost.
 void forces(const ParticleView& p, const TreeView& tree, const Params& prm);
 
+// Warp-cooperative tree walk: the 32 threads of a warp (32 consecutive
+// particles) share one traversal stack and open a node as soon as any of
+// them needs it open. More interactions than `forces`, never fewer.
+void forces_warp(const ParticleView& p, const TreeView& tree, const Params& prm);
+
+// The same walk on the host, for groups of 32 consecutive particles, with
+// the same order of interactions: the reference that forces_warp is checked
+// against. Sequential and slow.
+void forces_warp_reference(Particles& p, const Octree& tree, const Params& prm);
+
 // key[i] = Morton key of particle i in the root cube of `root` (as
 // Octree::morton_key), index[i] = i.
 void morton_keys(const ParticleView& p, const Octree& root, std::uint64_t* key, std::uint32_t* index);

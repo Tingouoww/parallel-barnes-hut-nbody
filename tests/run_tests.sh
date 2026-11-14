@@ -87,10 +87,16 @@ for config in "${configs[@]}"; do
             want=$(results --backend seq "${args[@]}")
             got=$(results "$@" "${args[@]}")
             name="identical to seq"
-            # A strategy that reorders the particles validates a different
-            # sample and sums the energy in another order: only the tree and
-            # the number of interactions can be compared exactly.
-            if [[ "$config" == *"--force sort"* ]]; then
+            if [[ "$config" == *"warp"* ]]; then
+                # The warp-cooperative walk opens more cells than the sequential
+                # one: it is compared with its own reference on the host.
+                read -r -a reference <<<"${config/warp/warp-ref}"
+                want=$(results "${reference[@]}" "${args[@]}")
+                name="identical to the host reference (warp-ref)"
+            elif [[ "$config" == *"--force sort"* ]]; then
+                # A strategy that reorders the particles validates a different
+                # sample and sums the energy in another order: only the tree and
+                # the number of interactions can be compared exactly.
                 want=$(grep '^step' <<<"$want")
                 got=$(grep '^step' <<<"$got")
                 name="same nodes and interactions as seq"
