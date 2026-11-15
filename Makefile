@@ -83,7 +83,7 @@ test: $(BIN)
 # The comparison with the sequential backend is exact, so it needs CUDA_FMAD=false.
 test-cuda:
 	$(MAKE) CUDA=1 CUDA_FMAD=false PRECISION=$(PRECISION) all primitives-test
-	BH=./$(BIN)_nofmad CONFIGS="--backend cuda;--backend cuda --build lock;--backend cuda --force sort;--backend cuda --force warp;--backend cuda --force sort+warp" bash tests/run_tests.sh
+	BH=./$(BIN)_nofmad CONFIGS="--backend cuda;--backend cuda --build lock;--backend cuda --force sort;--backend cuda --force warp;--backend cuda --force sort+warp;--backend cuda --build gpu;--backend cuda --build gpu --force sort;--backend cuda --build gpu --force warp;--backend cuda --build gpu --force sort+warp" bash tests/run_tests.sh
 
 clean:
 	rm -rf build bh bh_double bh_nofmad bh_double_nofmad

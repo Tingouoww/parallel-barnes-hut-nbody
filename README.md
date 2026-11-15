@@ -19,7 +19,7 @@ NYCU Parallel Programming (2026 Fall) 期末專題：三維重力 Barnes-Hut N �
 | CUDA：prefix sum、radix sort（自行實作，含單元測試） | 完成 |
 | CUDA：受力計算依 Morton 順序處理粒子（`--force sort`） | 完成 |
 | CUDA：受力計算的 warp 協同走訪（`--force warp`），含 CPU 參考實作 | 完成 |
-| CUDA：質心計算、Morton 建樹 | 未開始 |
+| CUDA：Morton 建樹與質心計算（`--build gpu`，全 GPU 流程） | 完成 |
 
 ## 編譯與執行
 
@@ -38,7 +38,7 @@ make test-cuda          # 以 CUDA_FMAD=false 編譯 ./bh_nofmad，測試 GPU pr
 ./bh --dist plummer --n 100000 --steps 10 --theta 0.5
 ./bh --dist collision --n 20000 --steps 5 --validate-every 1 --check-tree
 ./bh --backend omp --build lock --threads 8 --n 1000000 --steps 5 --warmup 1 --csv results.csv
-./bh --backend cuda --build lock --force sort+warp --n 1000000 --steps 6 --warmup 1
+./bh --backend cuda --build gpu --force sort+warp --n 1000000 --steps 6 --warmup 1
 ```
 
 `./bh --help` 列出所有選項。常用的：
@@ -50,7 +50,7 @@ make test-cuda          # 以 CUDA_FMAD=false 編譯 ./bh_nofmad，測試 GPU pr
 | `--steps`、`--warmup` | 時間步數；前幾步不列入統計 | 10、0 |
 | `--theta`、`--dt`、`--eps` | 開啟準則 θ、時間步長、軟化長度 | 0.5、0.01、0.01 |
 | `--backend` | `seq`、`omp`、`cuda` | `seq` |
-| `--build` | `omp` 後端的建樹策略：`seq`、`lock`；`cuda` 後端（混合版本）在 CPU 上建樹時也用這個選項 | `seq` |
+| `--build` | `omp` 後端的建樹策略：`seq`、`lock`；`cuda` 後端：`gpu`（在 GPU 上建樹與計算質心）、`seq` / `lock`（混合版本：在 CPU 上建樹後傳到 GPU） | `seq` |
 | `--force` | `omp` 後端的受力計算策略：`seq`。`cuda` 後端：`seq`（依原始索引順序、各 thread 獨立走訪）、`sort`（每步先把粒子依 Morton 順序重排）、`warp`（warp 協同走訪），可用 `+` 組合，如 `sort+warp` | `seq` |
 | `--threads` | `omp` 後端的執行緒數（`cuda` 後端搭配 `--build lock` 時亦同） | OpenMP 預設 |
 | `--validate-every K` | 每 K 步與 O(N²) 直接加總比較（不計時） | 0（關閉） |
@@ -82,8 +82,9 @@ src/
     forces.cu           受力計算 kernel
     primitives.hpp/.cu  prefix sum（Scan）、radix sort（RadixSort）
     reorder.cu          粒子的 Morton 碼、依排序結果重排粒子陣列
+    tree_build.cu       由排序後的 Morton 碼建樹、逐層質心計算
     warp_reference.cu   warp 協同走訪在 CPU 上的參考實作（驗證用）
-    cuda_backend.cu     Backend 實作（混合版本）
+    cuda_backend.cu     Backend 實作（全 GPU 流程與混合版本）
 tests/
   run_tests.sh      驗證測試（make test）
   test_cuda_primitives.cu  GPU prefix sum / radix sort 的單元測試（make test-cuda）
@@ -112,7 +113,7 @@ tests/
 
 ### CUDA 後端（`src/cuda/`）
 
-粒子資料常駐 GPU（SoA）。目前是 proposal 中的「混合版本」，每個時間步：
+粒子資料常駐 GPU（SoA）。`--build` 決定樹從哪裡來：`gpu` 是全 GPU 流程（見下方），`seq` / `lock` 是 proposal 中的「混合版本」。混合版本的每個時間步：
 
 1. 邊界框：GPU 上兩層的 min/max reduction（每個 block 在 shared memory 內歸約，再由一個 block 歸約各 block 的結果），只把六個數字傳回主機。
 2. 樹建構：把位置複製回主機，在 CPU 上以 `--build seq` 或 `lock` 建樹，再把 `child`、`size`、`next`、`key` 傳到 GPU。
@@ -120,7 +121,14 @@ tests/
 4. 受力計算：每個 thread 處理一個粒子、各自使用獨立的走訪堆疊。走訪規則與交互作用的加總順序和 `force_on_particle()` 完全相同（`forces.cu` 是它的 device 版本，修改其中一邊時要同步另一邊）。這是 Q3 的基準版本。
 5. 積分：GPU kernel。
 
-**粒子排序（`--force sort`）**：Q3 的第一個開關。每步在建樹前於 GPU 上計算粒子的 Morton 碼（算式與 `Octree::morton_key` 相同，鍵值與 CPU 建樹算出的逐位元一致）、以 radix sort 排序（鍵值, 索引），再依結果重排位置、速度與質量，之後 thread i 處理的就是 Morton 順序的第 i 個粒子。粒子的編號因此每步改變；樹的空間分割不變，節點數與交互作用總數和未排序時相同。排序時間列在 `build: sort particles (gpu)`。
+**全 GPU 流程（`--build gpu`）**：時間步內沒有主機與裝置間的資料傳輸（只有邊界框的六個數字與節點數）。
+
+- 樹建構：計算 Morton 碼、radix sort，再由排序後的鍵值建樹。做法與 CPU 的 `build_tree_morton`（`src/cpu/tree_morton.cpp`）相同，建出的節點與節點編號也相同：深度 d 的節點對應「前 d 個八分區相同、且至少兩個鍵值」的極大連續區間，節點依區間的第一個鍵值 a 編號，起點為 a 的節點深度是 before(a)+1 到 shared(a)。每個 a 的節點數經 prefix sum 得到編號，之後每個 thread 獨立填好自己那個 a 的所有節點（以二分搜尋找出各子區間）。Morton 碼相同的粒子串成同一個最大深度的葉。
+- 沒有開 `sort` 時粒子不重排，葉節點經由排序結果的索引指回原本的粒子，受力計算仍依原始順序進行；開了 `sort` 則粒子本身已是 Morton 順序。這就是 proposal 中「建樹一律用排序後的鍵值，開關只控制受力計算的處理順序」。
+- 質心計算：建樹時記下每個節點的深度，從最深一層往上逐層計算，同一層的節點彼此獨立。算式與 CPU 相同（以倍精度累加子節點已儲存的值）。
+- 驗證要用到主機上的樹（`--check-tree`、`warp-ref`）時才把樹複製回主機。
+
+**粒子排序（`--force sort`）**：Q3 的第一個開關。每步在建樹前於 GPU 上計算粒子的 Morton 碼（算式與 `Octree::morton_key` 相同，鍵值與 CPU 建樹算出的逐位元一致）、以 radix sort 排序（鍵值, 索引），再依結果重排位置、速度與質量，之後 thread i 處理的就是 Morton 順序的第 i 個粒子。粒子的編號因此每步改變；樹的空間分割不變，節點數與交互作用總數和未排序時相同。排序時間列在 `build: keys and sort (gpu)`。
 
 **warp 協同走訪（`--force warp`）**：Q3 的第二個開關，可與 `sort` 分別開關。同一個 warp 的 32 個 thread（連續的 32 個粒子）共用一個放在 shared memory 的走訪堆疊。只要其中任一個粒子需要展開某節點（節點太近，或節點包含該粒子），整個 warp 就一起展開；全部都接受時才用質心近似。這樣 warp 內的控制流程一致，代價是部分 thread 多算了交互作用，因此每粒子交互作用次數會增加、誤差只會變小。堆疊的每一項是（節點, 該深度取八分區用的位移, 每個 lane 一個位元的遮罩：節點是否包含該 lane 的粒子）。
 
@@ -199,5 +207,20 @@ Q3 兩個開關的效果（同一台機器，N = 10⁶，θ = 0.5，`--build loc
 - 排序後再開 warp 協同走訪，交互作用多 1.4 到 1.9 倍，但時間再降為 1/2.6 到 1/3.5。
 - 未排序時 warp 內的粒子散布在整個空間，協同走訪幾乎每個節點都得展開（交互作用多 10 到 20 倍），時間只略有改善：兩個開關要一起用才有意義。
 - 以上只有時間與交互作用次數；分支效率等 Nsight Compute 指標尚未量測。
+
+全 GPU 流程與混合版本（同一台機器，N = 10⁶，θ = 0.5，`--force sort+warp`，每步時間的中位數，秒）：
+
+| 分布 | 流程 | 樹建構 | 質心計算 | 受力計算 | 總計 |
+|---|---|---|---|---|---|
+| uniform | 混合（`--build lock`，16 執行緒） | 0.0176 | 0.0215 | 0.0390 | 0.0781 |
+| uniform | 全 GPU（`--build gpu`） | 0.0099 | 0.0020 | 0.0381 | 0.0504 |
+| plummer | 混合（`--build lock`，16 執行緒） | 0.0190 | 0.0205 | 0.0673 | 0.1073 |
+| plummer | 全 GPU（`--build gpu`） | 0.0096 | 0.0022 | 0.0669 | 0.0790 |
+
+- 全 GPU 的樹建構 9.6 ms 中，Morton 碼與排序佔 8.8 ms，建樹本身只有 0.8 ms：radix sort 是下一個值得最佳化的地方。
+- 質心計算在 GPU 上約 2 ms，循序的 CPU 版約 20 ms（混合版本目前只用循序的質心計算）。
+- 混合版本每步的傳輸約 6 ms（位置傳回 2 ms、樹與質心傳到裝置 4 ms）。
+- N = 10⁷（Plummer，全 GPU，`sort+warp`）：樹建構 0.103、質心計算 0.021、受力計算 0.766、總計 0.892 秒。
+- 未排序時（`--build gpu --force seq`）受力計算為 1.11 秒（uniform）與 1.58 秒（Plummer），比混合版本搭配 `--build lock` 的 0.77 與 0.95 秒慢。兩者的樹相同、只有節點編號不同，原因尚未分析。
 
 GPU 基本元件（RTX 3060，隨機資料）：prefix sum 10⁶ 個元素 0.06 ms、10⁷ 個 0.5 ms；radix sort 10⁶ 筆 9 ms、10⁷ 筆 96 ms。

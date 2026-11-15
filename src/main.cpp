@@ -52,6 +52,8 @@ const char* kUsage =
     "  backend\n"
     "    --backend NAME        seq | omp | cuda                             [seq]\n"
     "    --build NAME          tree build strategy (omp, cuda backends)     [seq]\n"
+    "                          cuda backend: seq | lock (on the CPU, then copied to the\n"
+    "                          device), gpu (built on the GPU)\n"
     "    --force NAME          force strategy (omp backend)                 [seq]\n"
     "                          cuda backend: seq, sort (particles in Morton order),\n"
     "                          warp (warp-cooperative walk), joined by '+': sort+warp\n"

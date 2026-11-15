@@ -1,7 +1,12 @@
-// CUDA backend, hybrid version: the particles live on the GPU; the bounding
-// box, the force calculation and the integration run there. The tree is still
-// built on the CPU (--build seq | lock) and its centre of mass computed there,
-// then both are copied to the device every time step.
+// CUDA backend. The particles live on the GPU; the bounding box, the force
+// calculation and the integration always run there.
+//
+// --build selects where the tree comes from:
+//   gpu        built on the GPU from sorted Morton keys, centre of mass on the
+//              GPU as well: nothing is transferred during a time step
+//   seq, lock  the hybrid flow: positions are copied to the host, the tree is
+//              built and its centre of mass computed on the CPU, and both are
+//              copied to the device, every time step
 //
 // --force selects the force calculation, as options joined by '+':
 //   seq        one thread per particle, each with its own stack (the default)
@@ -38,10 +43,11 @@ double seconds(Clock::time_point from, Clock::time_point to) {
 class CudaBackend final : public Backend {
 public:
     CudaBackend(const Options& opt, const Params& prm) : prm_(prm) {
-        if (opt.build == "seq") build_ = build_tree_seq;
+        if (opt.build == "gpu") gpu_build_ = true;
+        else if (opt.build == "seq") build_ = build_tree_seq;
         else if (opt.build == "lock") build_ = build_tree_lock;
         else throw std::runtime_error("unknown tree build strategy '" + opt.build +
-                                      "' for the cuda backend (available: seq, lock)");
+                                      "' for the cuda backend (available: gpu, seq, lock)");
         for (std::size_t begin = 0; begin <= opt.force.size();) {
             std::size_t end = opt.force.find('+', begin);
             if (end == std::string::npos) end = opt.force.size();
@@ -80,16 +86,13 @@ public:
 
     void store(Particles& out) override {
         const std::size_t n = host_.size();
-        x_.download(host_.x.data(), n);
-        y_.download(host_.y.data(), n);
-        z_.download(host_.z.data(), n);
+        download_positions();
         vx_.download(host_.vx.data(), n);
         vy_.download(host_.vy.data(), n);
         vz_.download(host_.vz.data(), n);
         ax_.download(host_.ax.data(), n);
         ay_.download(host_.ay.data(), n);
         az_.download(host_.az.data(), n);
-        m_.download(host_.m.data(), n);
         cost_.download(host_.cost.data(), n);
         out = host_;
     }
@@ -98,48 +101,67 @@ public:
 
     void build_tree() override {
         const std::size_t n = host_.size();
-        const auto start = Clock::now();
-        if (sort_) sort_particles();
         const auto t0 = Clock::now();
-        x_.download(host_.x.data(), n);
-        y_.download(host_.y.data(), n);
-        z_.download(host_.z.data(), n);
-        if (sort_) m_.download(host_.m.data(), n);  // the masses moved with the particles
+        if (sort_ || gpu_build_) sort_keys();
         const auto t1 = Clock::now();
-        build_(host_, box_, tree_);
+        if (gpu_build_) {
+            Octree root;
+            root.set_root(box_);
+            builder_.build(sort_key_.data(), sort_ ? nullptr : sort_index_.data(), n, root, tree_dev_);
+            cuda::sync("tree build");
+        }
         const auto t2 = Clock::now();
-        const std::size_t nodes = static_cast<std::size_t>(tree_.num_nodes());
-        child_.upload(tree_.child.data(), 8 * nodes);
-        size_.upload(tree_.size.data(), nodes);
-        next_.upload(tree_.next.data(), n);
-        key_.upload(tree_.key.data(), n);
+        if (!gpu_build_) download_positions();
         const auto t3 = Clock::now();
-        build_sort_s_ = seconds(start, t0);
-        build_download_s_ = seconds(t0, t1);
-        build_cpu_s_ = seconds(t1, t2);
-        build_upload_s_ = seconds(t2, t3);
+        if (!gpu_build_) build_(host_, box_, tree_);
+        const auto t4 = Clock::now();
+        if (!gpu_build_) {
+            const std::size_t nodes = static_cast<std::size_t>(tree_.num_nodes());
+            tree_dev_.child.upload(tree_.child.data(), 8 * nodes);
+            tree_dev_.size.upload(tree_.size.data(), nodes);
+            tree_dev_.next.upload(tree_.next.data(), n);
+            key_.upload(tree_.key.data(), n);
+            tree_dev_.nodes = nodes;
+        }
+        const auto t5 = Clock::now();
+        part_s_[kSort] = seconds(t0, t1);
+        part_s_[kGpuBuild] = seconds(t1, t2);
+        part_s_[kDownload] = seconds(t2, t3);
+        part_s_[kCpuBuild] = seconds(t3, t4);
+        part_s_[kUpload] = seconds(t4, t5);
     }
 
     void compute_com() override {
         const auto t0 = Clock::now();
-        com_seq(host_, tree_);
+        if (gpu_build_) {
+            cuda::centre_of_mass(particles(), tree_dev_);
+            cuda::sync("centre of mass");
+        }
         const auto t1 = Clock::now();
-        const std::size_t nodes = static_cast<std::size_t>(tree_.num_nodes());
-        mass_.upload(tree_.mass.data(), nodes);
-        comx_.upload(tree_.comx.data(), nodes);
-        comy_.upload(tree_.comy.data(), nodes);
-        comz_.upload(tree_.comz.data(), nodes);
+        if (!gpu_build_) com_seq(host_, tree_);
         const auto t2 = Clock::now();
-        com_cpu_s_ = seconds(t0, t1);
-        com_upload_s_ = seconds(t1, t2);
+        if (!gpu_build_) {
+            const std::size_t nodes = static_cast<std::size_t>(tree_.num_nodes());
+            tree_dev_.mass.upload(tree_.mass.data(), nodes);
+            tree_dev_.comx.upload(tree_.comx.data(), nodes);
+            tree_dev_.comy.upload(tree_.comy.data(), nodes);
+            tree_dev_.comz.upload(tree_.comz.data(), nodes);
+        }
+        const auto t3 = Clock::now();
+        part_s_[kGpuCom] = seconds(t0, t1);
+        part_s_[kCpuCom] = seconds(t1, t2);
+        part_s_[kComUpload] = seconds(t2, t3);
     }
 
     void compute_forces() override {
-        const cuda::TreeView tree{child_.data(), size_.data(), mass_.data(), comx_.data(),
-                                  comy_.data(), comz_.data(), next_.data(),  key_.data()};
         if (walk_ == Walk::warp_reference) {
-            // host_ has the positions (and masses) of this step from build_tree.
+            // The reference runs on the host: it needs the positions, the
+            // masses and the tree of this step there.
             const std::size_t n = host_.size();
+            if (gpu_build_) {
+                download_positions();
+                download_tree();
+            }
             cuda::forces_warp_reference(host_, tree_, prm_);
             ax_.upload(host_.ax.data(), n);
             ay_.upload(host_.ay.data(), n);
@@ -147,6 +169,9 @@ public:
             cost_.upload(host_.cost.data(), n);
             return;
         }
+        const cuda::TreeView tree{tree_dev_.child.data(), tree_dev_.size.data(), tree_dev_.mass.data(),
+                                  tree_dev_.comx.data(),  tree_dev_.comy.data(), tree_dev_.comz.data(),
+                                  tree_dev_.next.data(),  particle_keys()};
         if (walk_ == Walk::warp) cuda::forces_warp(particles(), tree, prm_);
         else cuda::forces(particles(), tree, prm_);
         cuda::sync("force calculation");
@@ -159,77 +184,133 @@ public:
 
     StepStats step_stats() const override {
         StepStats s;
-        s.nodes = static_cast<std::uint64_t>(tree_.num_nodes() - tree_.blank_nodes);
+        s.nodes = gpu_build_ ? tree_dev_.nodes
+                             : static_cast<std::uint64_t>(tree_.num_nodes() - tree_.blank_nodes);
         cost_.download(host_.cost.data(), host_.size());
         for (std::uint32_t c : host_.cost) s.interactions += c;
         return s;
     }
 
-    // The hybrid flow splits into host work and transfers.
+    // Where the time of the build and centre-of-mass stages goes: GPU work,
+    // host work and transfers. Parts that the chosen flow does not have are 0.
     std::vector<std::pair<std::string, double>> stage_parts() const override {
-        return {{"build: sort particles (gpu)", build_sort_s_},
-                {"build: positions to host", build_download_s_},
-                {"build: cpu tree build", build_cpu_s_},
-                {"build: tree to device", build_upload_s_},
-                {"com: cpu centre of mass", com_cpu_s_},
-                {"com: masses to device", com_upload_s_}};
+        return {{"build: keys and sort (gpu)", part_s_[kSort]},
+                {"build: gpu tree build", part_s_[kGpuBuild]},
+                {"build: positions to host", part_s_[kDownload]},
+                {"build: cpu tree build", part_s_[kCpuBuild]},
+                {"build: tree to device", part_s_[kUpload]},
+                {"com: gpu centre of mass", part_s_[kGpuCom]},
+                {"com: cpu centre of mass", part_s_[kCpuCom]},
+                {"com: masses to device", part_s_[kComUpload]}};
     }
 
-    const Octree* host_tree() const override { return &tree_; }
+    // Only validation asks for the tree on the host; a tree built on the GPU
+    // is copied there first.
+    const Octree* host_tree() const override {
+        if (gpu_build_) download_tree();
+        return &tree_;
+    }
 
 private:
+    enum Part { kSort, kGpuBuild, kDownload, kCpuBuild, kUpload, kGpuCom, kCpuCom, kComUpload, kParts };
+
     cuda::ParticleView particles() const {
         return {x_.data(),  y_.data(),  z_.data(),  vx_.data(), vy_.data(),   vz_.data(),
                 ax_.data(), ay_.data(), az_.data(), m_.data(),  cost_.data(), static_cast<int>(host_.size())};
     }
 
-    // Puts the particles in Morton order: sorts (key, index) pairs, then
-    // gathers every array that carries state from one step to the next.
-    // Accelerations and costs are recomputed before they are read.
-    void sort_particles() {
+    // Morton key of every particle, indexed by particle. After a sort that
+    // reorders the particles, the sorted keys are in particle order.
+    const std::uint64_t* particle_keys() const {
+        return gpu_build_ && sort_ ? sort_key_.data() : key_.data();
+    }
+
+    // Computes the Morton keys and sorts (key, particle) pairs. With `sort`,
+    // also puts the particles in that order: gathers every array that carries
+    // state from one step to the next (accelerations and costs are recomputed
+    // before they are read). Otherwise the GPU build keeps the keys in
+    // particle order as well, for the force calculation.
+    void sort_keys() {
         const std::size_t n = host_.size();
         Octree root;
         root.set_root(box_);
         sort_key_.reserve(n);
         sort_index_.reserve(n);
-        tmp_.reserve(n);
         cuda::morton_keys(particles(), root, sort_key_.data(), sort_index_.data());
+        if (gpu_build_ && !sort_) {
+            key_.reserve(n);
+            BH_CUDA_CHECK(cudaMemcpy(key_.data(), sort_key_.data(), n * sizeof(std::uint64_t),
+                                     cudaMemcpyDeviceToDevice));
+        }
         sorter_.sort(sort_key_.data(), sort_index_.data(), n);
-        for (DeviceBuffer<real>* a : {&x_, &y_, &z_, &vx_, &vy_, &vz_, &m_}) {
-            cuda::gather(a->data(), tmp_.data(), sort_index_.data(), static_cast<int>(n));
-            a->swap(tmp_);
+        if (sort_) {
+            tmp_.reserve(n);
+            for (DeviceBuffer<real>* a : {&x_, &y_, &z_, &vx_, &vy_, &vz_, &m_}) {
+                cuda::gather(a->data(), tmp_.data(), sort_index_.data(), static_cast<int>(n));
+                a->swap(tmp_);
+            }
         }
         cuda::sync("particle sort");
     }
 
+    // Positions, and the masses when sorting moves them with the particles.
+    void download_positions() const {
+        const std::size_t n = host_.size();
+        x_.download(host_.x.data(), n);
+        y_.download(host_.y.data(), n);
+        z_.download(host_.z.data(), n);
+        if (sort_) m_.download(host_.m.data(), n);
+    }
+
+    // Copies a tree built on the GPU into tree_.
+    void download_tree() const {
+        const std::size_t n = host_.size(), nodes = tree_dev_.nodes;
+        tree_.set_root(box_);
+        tree_.reserve_nodes(nodes);
+        tree_.n_nodes = static_cast<std::int32_t>(nodes);
+        tree_.blank_nodes = 0;
+        tree_.parent_first = true;  // as build_tree_morton: nodes are numbered by run start, then depth
+        tree_.next.resize(n);
+        tree_.key.resize(n);
+        tree_dev_.child.download(tree_.child.data(), 8 * nodes);
+        tree_dev_.size.download(tree_.size.data(), nodes);
+        tree_dev_.mass.download(tree_.mass.data(), nodes);
+        tree_dev_.comx.download(tree_.comx.data(), nodes);
+        tree_dev_.comy.download(tree_.comy.data(), nodes);
+        tree_dev_.comz.download(tree_.comz.data(), nodes);
+        tree_dev_.next.download(tree_.next.data(), n);
+        if (sort_) sort_key_.download(tree_.key.data(), n);
+        else key_.download(tree_.key.data(), n);
+    }
+
     Params prm_;
+    bool gpu_build_ = false;
     bool sort_ = false;
     enum class Walk { independent, warp, warp_reference } walk_ = Walk::independent;
-    void (*build_)(const Particles&, const BBox&, Octree&) = nullptr;
+    void (*build_)(const Particles&, const BBox&, Octree&) = nullptr;  // hybrid flow
 
-    // Host side: the tree, and a copy of the particles for building it
-    // (positions are refreshed every step; step_stats refreshes cost).
+    // Host side: a copy of the particles and of the tree. The hybrid flow
+    // builds the tree here every step; with the GPU build they are only
+    // refreshed for validation.
     mutable Particles host_;
-    Octree tree_;
+    mutable Octree tree_;
     BBox box_{};
 
     // Device side.
     DeviceBuffer<real> x_, y_, z_, vx_, vy_, vz_, ax_, ay_, az_, m_;
     DeviceBuffer<std::uint32_t> cost_;
-    DeviceBuffer<std::int32_t> child_, next_;
-    DeviceBuffer<std::uint64_t> key_;
-    DeviceBuffer<real> size_, mass_, comx_, comy_, comz_;
+    cuda::DeviceTree tree_dev_;
+    DeviceBuffer<std::uint64_t> key_;  // keys in particle order (see particle_keys)
     DeviceBuffer<real> scratch_;
 
-    // Particle sort.
+    // Sorting and the GPU build.
     cuda::RadixSort sorter_;
+    cuda::TreeBuilder builder_;
     DeviceBuffer<std::uint64_t> sort_key_;
     DeviceBuffer<std::uint32_t> sort_index_;
     DeviceBuffer<real> tmp_;
 
-    // Parts of the last build and centre-of-mass stages, in seconds.
-    double build_sort_s_ = 0, build_download_s_ = 0, build_cpu_s_ = 0, build_upload_s_ = 0;
-    double com_cpu_s_ = 0, com_upload_s_ = 0;
+    double part_s_[kParts] = {};  // seconds, last time step
 };
 
 }  // namespace
