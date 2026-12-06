@@ -10,10 +10,12 @@
 #   make test-cuda            build ./bh_nofmad, then test the GPU primitives (prefix sum, radix
 #                             sort) and run the validation tests on the cuda backend
 #   make test                 build, then run the validation tests
+#   make bench                build the measurement programs in bench/
 #   make clean
 
 CXX       ?= g++
 NVCC      ?= nvcc
+PYTHON    ?= python3
 CUDA_HOME ?= /usr/local/cuda
 PRECISION ?= float
 ARCH      ?=
@@ -56,7 +58,7 @@ endif
 OBJS := $(SRCS:%.cpp=$(BUILD)/%.o) $(CU_SRCS:%.cu=$(BUILD)/%.o)
 DEPS := $(OBJS:.o=.d)
 
-.PHONY: all test test-cuda clean
+.PHONY: all test test-cuda test-parallel test-cli bench-radix clean
 all: $(BIN)
 
 $(BIN): $(OBJS)
@@ -77,13 +79,34 @@ $(PRIM_TEST): $(BUILD)/tests/test_cuda_primitives.o $(BUILD)/src/cuda/primitives
 primitives-test: $(PRIM_TEST)
 	./$(PRIM_TEST)
 
-test: $(BIN)
+test: $(BIN) test-parallel
 	BH=./$(BIN) bash tests/run_tests.sh
 
 # The comparison with the sequential backend is exact, so it needs CUDA_FMAD=false.
 test-cuda:
 	$(MAKE) CUDA=1 CUDA_FMAD=false PRECISION=$(PRECISION) all primitives-test
 	BH=./$(BIN)_nofmad CONFIGS="--backend cuda;--backend cuda --build lock;--backend cuda --force sort;--backend cuda --force warp;--backend cuda --force sort+warp;--backend cuda --build gpu;--backend cuda --build gpu --force sort;--backend cuda --build gpu --force warp;--backend cuda --build gpu --force sort+warp" bash tests/run_tests.sh
+
+$(BUILD)/test_parallel: tests/test_parallel.cpp $(filter-out $(BUILD)/src/main.o,$(OBJS))
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $^ $(LDFLAGS) $(LDLIBS) -o $@
+
+test-parallel: $(BUILD)/test_parallel
+	./$(BUILD)/test_parallel
+
+test-cli: $(BIN)
+	BH=./$(BIN) $(PYTHON) tests/test_cli.py
+
+$(BUILD)/bench_radix: bench/radix_sort.cpp $(BUILD)/src/cpu/parallel.o $(BUILD)/src/generator.o $(BUILD)/src/cpu/regular_stages.o
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $^ $(LDFLAGS) -o $@
+
+bench-radix: $(BUILD)/bench_radix
+	./$(BUILD)/bench_radix
+
+.PHONY: bench
+bench: $(BUILD)/com_levels
+
+$(BUILD)/com_levels: bench/com_levels.cpp $(filter-out $(BUILD)/src/main.o,$(OBJS))
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $^ $(LDFLAGS) $(LDLIBS) -o $@
 
 clean:
 	rm -rf build bh bh_double bh_nofmad bh_double_nofmad
