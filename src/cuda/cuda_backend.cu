@@ -43,6 +43,11 @@ double seconds(Clock::time_point from, Clock::time_point to) {
 class CudaBackend final : public Backend {
 public:
     CudaBackend(const Options& opt, const Params& prm) : prm_(prm) {
+        // Options of the omp backend; here they would be ignored without notice.
+        if (opt.com != "seq" || opt.reorder || opt.chunk != 0 || opt.force_order != "morton")
+            throw std::runtime_error("--com, --reorder, --chunk and --force-order need --backend omp "
+                                     "(the cuda backend's variants are chosen with --build and --force, "
+                                     "e.g. --force sort for Morton order)");
         if (opt.build == "gpu") gpu_build_ = true;
         else if (opt.build == "seq") build_ = build_tree_seq;
         else if (opt.build == "lock") build_ = build_tree_lock;
