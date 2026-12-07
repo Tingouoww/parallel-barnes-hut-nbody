@@ -120,6 +120,8 @@ scripts/
   analyze_com.py    彙整質心計算實驗成表格與圖
   run_q4.py         Q4 實驗：各 θ 的誤差、交互作用次數與各執行緒數下的時間
   analyze_q4.py     彙整 Q4 結果成表格與圖
+  run_q3.py         Q3 實驗：GPU 受力計算的開關、混合與全 GPU 流程、CPU 與 GPU 隨 N 的比較、Nsight Compute
+  analyze_q3.py     彙整 Q3 結果成表格與圖
   experiment.py     run_*.py 共用（輸出目錄、環境變數、meta.json）
 experiments/
   q1-local.json     Q1 本機設定
@@ -129,6 +131,8 @@ experiments/
   com-local.json    質心計算實驗設定
   q4-local.json     Q4 本機設定（只用循序受力計算）
   q4-full.json      Q4 實驗機器設定（需要平行受力計算）
+  q3-local.json     Q3 本機設定（需要 make CUDA=1 與 Nsight Compute）
+  q3-full.json      Q3 實驗機器設定
 ```
 
 每個時間步依序呼叫後端的五個階段，驅動器分別計時：
@@ -287,6 +291,28 @@ python3 scripts/analyze_q4.py results/q4-local
   - 時間是每次執行取量測步的中位數，再取各次重複的中位數。
   - 加速比（`*_speedup`）以相同分布、N、θ 的循序後端為基準。
   - 平行效率（`*_efficiency`）是同一種策略相對於自己 1 執行緒的加速比除以執行緒數，受力計算階段與整步各算一次。平行受力計算會依 Morton 順序走訪粒子，1 執行緒就比循序後端快，所以效率不以循序後端為基準。
+
+## Q3 實驗（GPU）
+
+量測兩個受力計算開關（`--force sort`、`warp`）的效果與分支發散、混合與全 GPU 流程的分段時間，以及 CPU 與 GPU 在不同 N 下的差距。
+
+```bash
+rm -f bh && make CUDA=1
+python3 scripts/run_q3.py --config experiments/q3-local.json --output results/q3-local
+python3 scripts/analyze_q3.py results/q3-local
+```
+
+- **`run_q3.py`**（只用 Python 標準函式庫）：`steps.csv` 以 `phase` 欄區分三種執行，`error` 與 `timing` 的執行順序打亂。加上 `--dry-run` 只列出要跑的組合。
+  - `error`：開關比較的每個分布、N 與 `--force` 跑一步並開啟驗證，取得誤差與交互作用次數。
+  - `timing`：不開驗證，跑開關比較（`switches`：`--build` × `--force`）與 N 掃描（`scaling`：設定檔列出的 GPU 與 CPU 設定）的所有組合，相同組合只跑一次，每個重複數次。
+  - `ncu`：以 Nsight Compute 量第 2 步的受力計算 kernel（分支效率、每個 warp 指令的平均執行緒數、occupancy、DRAM 與快取流量），結果在 `ncu.csv`，報告在 `ncu/*.ncu-rep`，可以用 `ncu-ui` 開啟。
+  - 混合版本的分段時間（位置傳回、CPU 建樹、樹傳到 GPU 等）只印在驅動器的輸出，另存在 `parts.csv`。`meta.json` 另外記錄 GPU、驅動、nvcc 與 ncu 的版本。
+- **設定檔**：`scaling.configs` 的每一項是一組 `bh` 參數，`max_n` 限制它跑到多大的 N。CPU 基準是 Q2 本機結果中 16 執行緒最快的 `--build morton --com level --force guided`。`q3-local.json` 是 N = 10⁴ 到 10⁷、重複 3 次，循序後端只跑到 10⁵，本機約 40 分鐘；`q3-full.json` 是 N = 10⁴ 到 10⁷ 每半個數量級一點、重複 5 次並綁定核心，給實驗機器用。
+- **`analyze_q3.py`**：輸出 `switches.csv`、`scaling.csv`、`ncu-summary.csv`、`summary.md`，以及（需要 matplotlib）`switches.png`、`scaling.png`、`ncu.png`。
+  - 時間是每次執行取量測步的中位數，再取各次重複的中位數。
+  - 開關的加速比以同一流程（`--build`）的 `--force seq` 為基準；N 掃描的加速比以各 CPU 設定為基準。
+  - `sort` 每步重排粒子編號，驗證抽到的粒子與 `seq` 不同，誤差只能比較統計量。
+  - ncu 會把 GPU 時脈鎖在基準頻率，`kernel_ms` 只能彼此比較，不能和 `timing` 的時間比。
 
 ## 初步量測
 
