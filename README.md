@@ -37,7 +37,7 @@ make                    # 產生 ./bh（單精度）
 make PRECISION=double   # 產生 ./bh_double
 make test               # 跑驗證測試
 
-make CUDA=1             # ./bh 另外包含 --backend cuda（預設 CUDA_ARCH=sm_86，其他 GPU 請改這個變數）
+make CUDA=1             # ./bh 另外包含 --backend cuda（預設依 nvidia-smi 編給本機 GPU；要指定請加 CUDA_ARCH=sm_XX）
 make test-cuda          # 以 CUDA_FMAD=false 編譯 ./bh_nofmad，測試 GPU prefix sum / radix sort，再對 cuda 後端跑驗證測試
 ```
 
