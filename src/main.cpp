@@ -6,10 +6,12 @@
 #include <cstdio>
 #include <cstdlib>
 #include <exception>
+#include <filesystem>
 #include <fstream>
 #include <iomanip>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <omp.h>
@@ -35,6 +37,7 @@ struct Config {
     double max_err = -1;     // fail when the p99 relative error exceeds this
     double max_drift = -1;   // fail when |energy drift| exceeds this
     std::string csv;
+    std::string dump;
     bool quiet = false;
 };
 
@@ -51,14 +54,18 @@ const char* kUsage =
     "    --eps E               softening length                             [0.01]\n"
     "  backend\n"
     "    --backend NAME        seq | omp | cuda                             [seq]\n"
-    "    --build NAME          tree build strategy (omp backend)            [seq]\n"
-    "                          seq | lock | morton | karras\n"
+    "    --build NAME          tree build strategy (omp, cuda backends)     [seq]\n"
+    "                          omp: seq | lock | morton | karras\n"
+    "                          cuda: seq | lock (on the CPU, then copied to the\n"
+    "                          device), gpu (built on the GPU)\n"
     "    --com NAME            centre-of-mass strategy (omp backend)        [seq]\n"
-    "    --force NAME          force strategy (omp backend)                 [seq]\n"
-    "                          seq | static | dynamic | guided | costzones\n"
+    "    --force NAME          force strategy (omp, cuda backends)          [seq]\n"
+    "                          omp: seq | static | dynamic | guided | costzones\n"
+    "                          cuda: seq, sort (particles in Morton order),\n"
+    "                          warp (warp-cooperative walk), joined by '+': sort+warp\n"
     "    --force-order NAME    morton | original (parallel force only)      [morton]\n"
     "    --chunk K             0 = contiguous static / chunk 1 dynamic,guided [0]\n"
-    "    --threads T           OpenMP threads (omp backend)                 [OpenMP default]\n"
+    "    --threads T           OpenMP threads (omp backend; cuda with --build lock) [OpenMP default]\n"
     "    --reorder             keep the particles in Morton order (omp backend; timed in build)\n"
     "  validation (never timed)\n"
     "    --validate-every K    compare with direct summation every K steps  [0 = off]\n"
@@ -71,7 +78,17 @@ const char* kUsage =
     "  output\n"
     "    --warmup W            leading steps excluded from the summary      [0]\n"
     "    --csv FILE            append one row per step to FILE\n"
+    "    --dump FILE           after the last step, write every particle's x y z, vx vy vz,\n"
+    "                          ax ay az, m and cost to FILE as raw arrays (for exact comparisons)\n"
     "    --quiet               print only the summary\n";
+
+// Whether two paths name the same file, whether it exists yet or not.
+bool same_file(const std::string& a, const std::string& b) {
+    namespace fs = std::filesystem;
+    std::error_code ea, eb, eq;
+    const fs::path pa = fs::weakly_canonical(a, ea), pb = fs::weakly_canonical(b, eb);
+    return (!ea && !eb && pa == pb) || fs::equivalent(a, b, eq);
+}
 
 Config parse(int argc, char** argv) {
     Config c;
@@ -107,6 +124,7 @@ Config parse(int argc, char** argv) {
         else if (a == "--max-err") c.max_err = std::stod(value());
         else if (a == "--max-drift") c.max_drift = std::stod(value());
         else if (a == "--csv") c.csv = value();
+        else if (a == "--dump") c.dump = value();
         else if (a == "--quiet") c.quiet = true;
         else throw std::runtime_error("unknown option " + a + " (see --help)");
     }
@@ -115,6 +133,8 @@ Config parse(int argc, char** argv) {
     if (c.n > 2000000000u) throw std::runtime_error("--n is limited to 2e9 (32-bit particle indices)");
     if (c.opt.chunk < 0) throw std::runtime_error("--chunk must be nonnegative");
     if (c.opt.threads < 0) throw std::runtime_error("--threads must be nonnegative");
+    if (!c.csv.empty() && !c.dump.empty() && same_file(c.csv, c.dump))
+        throw std::runtime_error("--csv and --dump name the same file: " + c.dump);
     return c;
 }
 
@@ -137,10 +157,25 @@ double median(std::vector<double> v) {
     return k % 2 ? v[k / 2] : 0.5 * (v[k / 2 - 1] + v[k / 2]);
 }
 
+// The arrays of the particles one after the other, in native byte order: two
+// runs are identical, bit for bit, when their files are.
+void write_dump(const std::string& path, const bh::Particles& p) {
+    std::ofstream out(path, std::ios::binary);
+    if (!out) throw std::runtime_error("cannot open " + path);
+    auto write = [&](const auto& v) {
+        out.write(reinterpret_cast<const char*>(v.data()), static_cast<std::streamsize>(v.size() * sizeof(v[0])));
+    };
+    for (const auto* v : {&p.x, &p.y, &p.z, &p.vx, &p.vy, &p.vz, &p.ax, &p.ay, &p.az, &p.m}) write(*v);
+    write(p.cost);
+    out.close();  // flushes: a full disk shows up here
+    if (!out) throw std::runtime_error("cannot write " + path);
+}
+
 int run(const Config& c) {
-    const int threads = c.opt.backend == "omp"
-                            ? (c.opt.threads > 0 ? c.opt.threads : omp_get_max_threads())
-                            : 1;
+    // CPU threads of the run: the omp backend, and the CPU tree build of the
+    // cuda backend's hybrid flow with --build lock. Everything else uses one.
+    const bool openmp = c.opt.backend == "omp" || (c.opt.backend == "cuda" && c.opt.build == "lock");
+    const int threads = openmp ? (c.opt.threads > 0 ? c.opt.threads : omp_get_max_threads()) : 1;
     std::printf("bh: dist=%s n=%zu seed=%llu steps=%d theta=%g eps=%g dt=%g precision=%s "
                 "backend=%s build=%s com=%s force=%s threads=%d force_order=%s chunk=%d reorder=%d\n",
                 c.dist.c_str(), c.n, static_cast<unsigned long long>(c.seed), c.steps,
@@ -180,6 +215,7 @@ int run(const Config& c) {
     }
 
     std::vector<double> history[5], totals;
+    std::vector<std::pair<std::string, std::vector<double>>> parts;  // backend->stage_parts()
     double energy0 = 0;
     bool have_energy0 = false;
     bool failed = false;
@@ -226,6 +262,11 @@ int run(const Config& c) {
         if (step >= c.warmup) {
             for (int s = 0; s < 5; ++s) history[s].push_back(t[s]);
             totals.push_back(total);
+            const auto step_parts = backend->stage_parts();
+            if (parts.empty())
+                for (const auto& part : step_parts) parts.push_back({part.first, {}});
+            for (std::size_t k = 0; k < step_parts.size() && k < parts.size(); ++k)
+                parts[k].second.push_back(step_parts[k].second);
         }
 
         if (!c.quiet) {
@@ -290,6 +331,14 @@ int run(const Config& c) {
         }
     }
 
+    if (!c.dump.empty()) {
+        // Checked again now that the CSV exists: a link to it could not be resolved earlier.
+        if (!c.csv.empty() && same_file(c.csv, c.dump))
+            throw std::runtime_error("--csv and --dump name the same file: " + c.dump);
+        backend->store(particles);
+        write_dump(c.dump, particles);
+    }
+
     const double total_median = median(totals);
     std::printf("summary over %zu steps (median seconds per step, share of total)\n", totals.size());
     for (int s = 0; s < 5; ++s) {
@@ -298,6 +347,10 @@ int run(const Config& c) {
                     total_median > 0 ? 100.0 * m / total_median : 0.0);
     }
     std::printf("  %-10s %.6f\n", "total", total_median);
+    if (!parts.empty()) {
+        std::printf("parts of the stages above (median seconds per step)\n");
+        for (const auto& part : parts) std::printf("  %-28s %.6f\n", part.first.c_str(), median(part.second));
+    }
     if (failed) {
         std::printf("VALIDATION FAILED\n");
         return 2;

@@ -3,6 +3,8 @@ __pycache__/
 /build/
 /bh
 /bh_double
+/bh_nofmad
+/bh_double_nofmad
 /bh.exe
 /bh_double.exe
 *.o

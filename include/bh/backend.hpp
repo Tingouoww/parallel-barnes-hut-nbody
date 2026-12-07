@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "bh/octree.hpp"
@@ -49,6 +50,11 @@ public:
     virtual void store(Particles& out) = 0;
 
     virtual StepStats step_stats() const { return {}; }
+
+    // Optional breakdown of the stages of the last time step, as (name, seconds):
+    // for instance the host/device transfers inside the build stage. The list
+    // has the same names in the same order every step.
+    virtual std::vector<std::pair<std::string, double>> stage_parts() const { return {}; }
     virtual const Octree* host_tree() const { return nullptr; }  // nullptr if the tree is not on the host
     // The particle arrays the host tree indexes; nullptr if they are those store() returns.
     virtual const Particles* host_particles() const { return nullptr; }
