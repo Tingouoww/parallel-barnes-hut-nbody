@@ -14,6 +14,8 @@ BH=${BH:-./bh}
 CONFIGS=${CONFIGS:-"--backend seq;--backend omp;--backend omp --build lock;--backend omp --build lock --threads 3;--backend omp --com level;--backend omp --build lock --com level --threads 5;--backend omp --build morton;--backend omp --build morton --com level --threads 3;--backend omp --force static --threads 3;--backend omp --force dynamic --threads 3;--backend omp --force guided --threads 3;--backend omp --force costzones --threads 3;--backend omp --build morton --com level --force costzones --threads 3;--backend omp --build morton --com level --force dynamic --force-order original --threads 5;--backend omp --build karras;--backend omp --build karras --com level --threads 3;--backend omp --build morton --reorder --threads 3;--backend omp --build karras --com level --force costzones --reorder --threads 5;--backend omp --build lock --force dynamic --reorder --threads 4"}
 pass=0
 fail=0
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
 
 ok() {
     pass=$((pass + 1))
@@ -105,6 +107,27 @@ for config in "${configs[@]}"; do
                 ok "[$config] $dist, $name"
             else
                 bad "[$config] $dist, $name" "$(diff <(echo "$want") <(echo "$got") | head -8)"
+            fi
+
+            # The summary above is rounded: compare the final state of every
+            # particle (positions, velocities, accelerations, cost) bit for bit.
+            # Not possible after --force sort without warp, whose particles end
+            # up in another order than in the sequential run.
+            if [[ "$config" == *"warp"* ]]; then
+                want_run=("${reference[@]}")
+                name="every particle identical to warp-ref, bit for bit"
+            elif [[ "$config" == *"--force sort"* ]]; then
+                continue
+            else
+                want_run=(--backend seq)
+                name="every particle identical to seq, bit for bit"
+            fi
+            if "$BH" "${want_run[@]}" "${args[@]}" --quiet --dump "$tmp/want.bin" >/dev/null 2>&1 &&
+                "$BH" "$@" "${args[@]}" --quiet --dump "$tmp/got.bin" >/dev/null 2>&1 &&
+                cmp -s "$tmp/want.bin" "$tmp/got.bin"; then
+                ok "[$config] $dist, $name"
+            else
+                bad "[$config] $dist, $name" "$(cmp "$tmp/want.bin" "$tmp/got.bin" 2>&1 | head -2)"
             fi
         done
     fi
