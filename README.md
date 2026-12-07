@@ -307,7 +307,7 @@ python3 scripts/analyze_q3.py results/q3-local
   - `timing`：不開驗證，跑開關比較（`switches`：`--build` × `--force`）與 N 掃描（`scaling`：設定檔列出的 GPU 與 CPU 設定）的所有組合，相同組合只跑一次，每個重複數次。
   - `ncu`：以 Nsight Compute 量第 2 步的受力計算 kernel（分支效率、每個 warp 指令的平均執行緒數、occupancy、DRAM 與快取流量），結果在 `ncu.csv`，報告在 `ncu/*.ncu-rep`，可以用 `ncu-ui` 開啟。
   - 混合版本的分段時間（位置傳回、CPU 建樹、樹傳到 GPU 等）只印在驅動器的輸出，另存在 `parts.csv`。`meta.json` 另外記錄 GPU、驅動、nvcc 與 ncu 的版本。
-- **設定檔**：`scaling.configs` 的每一項是一組 `bh` 參數，`max_n` 限制它跑到多大的 N。CPU 基準是 Q2 本機結果中 16 執行緒最快的 `--build morton --com level --force guided`。`q3-local.json` 是 N = 10⁴ 到 10⁷、重複 3 次，循序後端只跑到 10⁵，本機約 40 分鐘；`q3-full.json` 是 N = 10⁴ 到 10⁷ 每半個數量級一點、重複 5 次並綁定核心，給實驗機器用。
+- **設定檔**：`scaling.configs` 的每一項是一組 `bh` 參數，`max_n` 限制它跑到多大的 N。CPU 基準是 Q2 本機結果中 16 執行緒最快的 `--build morton --com level --force guided`。`q3-local.json` 是 N = 10⁴ 到 10⁷、重複 3 次，循序後端只跑到 10⁵，本機約 25 分鐘；`q3-full.json` 是 N = 10⁴ 到 10⁷ 每半個數量級一點、重複 5 次並綁定核心，給實驗機器用。
 - **`analyze_q3.py`**：輸出 `switches.csv`、`scaling.csv`、`ncu-summary.csv`、`summary.md`，以及（需要 matplotlib）`switches.png`、`scaling.png`、`ncu.png`。
   - 時間是每次執行取量測步的中位數，再取各次重複的中位數。
   - 開關的加速比以同一流程（`--build`）的 `--force seq` 為基準；N 掃描的加速比以各 CPU 設定為基準。
