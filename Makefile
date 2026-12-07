@@ -4,7 +4,8 @@
 #   make PRECISION=double     build ./bh_double
 #   make ARCH=native          add -march=native (only if every node has the same CPU)
 #   make CUDA=1               also compile src/cuda/*.cu and enable --backend cuda
-#   make CUDA=1 CUDA_ARCH=sm_XX   target another GPU architecture (default sm_86)
+#   make CUDA=1 CUDA_ARCH=sm_XX   target another GPU architecture (default: the GPU of this
+#                                 machine, read from nvidia-smi)
 #   make CUDA=1 CUDA_FMAD=false   no fused multiply-add on the GPU: ./bh_nofmad, whose results
 #                                 match the sequential backend digit for digit
 #   make test-cuda            build ./bh_nofmad, then test the GPU primitives (prefix sum, radix
@@ -20,14 +21,14 @@ CUDA_HOME ?= /usr/local/cuda
 PRECISION ?= float
 ARCH      ?=
 CUDA      ?= 0
-CUDA_ARCH ?= sm_86
+CUDA_ARCH ?= native
 CUDA_FMAD ?= true
 
 CXXFLAGS  ?= -O3 -std=c++17 -Wall -Wextra
 CXXFLAGS  += -fopenmp
 CPPFLAGS  += -Iinclude
 LDFLAGS   += -fopenmp
-NVCCFLAGS ?= -O3 -std=c++17 -arch=$(CUDA_ARCH) -fmad=$(CUDA_FMAD)
+NVCCFLAGS ?= -O3 -std=c++17 -arch=$(GPU_ARCH) -fmad=$(CUDA_FMAD)
 
 ifneq ($(ARCH),)
 CXXFLAGS += -march=$(ARCH)
@@ -43,9 +44,20 @@ endif
 SRCS := $(wildcard src/*.cpp) $(wildcard src/cpu/*.cpp)
 
 ifeq ($(CUDA),1)
+# native is resolved here rather than by nvcc, which without a GPU warns and
+# builds for an old default the program cannot run on. The resolved name also
+# goes in the build directory, so on a disk shared by machines with different
+# GPUs each gets its own objects.
+GPU_ARCH := $(CUDA_ARCH)
+ifeq ($(GPU_ARCH),native)
+GPU_ARCH := $(shell nvidia-smi --query-gpu=compute_cap --format=csv,noheader 2>/dev/null | sort -u | sed 's/\.//; s/^/sm_/')
+ifneq ($(words $(GPU_ARCH)),1)
+$(error CUDA_ARCH=native needs nvidia-smi to report one GPU architecture (got '$(GPU_ARCH)'): pass CUDA_ARCH=sm_XX)
+endif
+endif
 # The GPU architecture is part of the directory, so changing CUDA_ARCH
 # recompiles the objects instead of reusing ones built for another GPU.
-BUILD    := $(BUILD)-cuda-$(CUDA_ARCH)
+BUILD    := $(BUILD)-cuda-$(GPU_ARCH)
 CPPFLAGS += -DBH_CUDA
 CU_SRCS  := $(wildcard src/cuda/*.cu)
 LDLIBS   += -L$(CUDA_HOME)/lib64 -lcudart
