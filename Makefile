@@ -58,11 +58,19 @@ endif
 OBJS := $(SRCS:%.cpp=$(BUILD)/%.o) $(CU_SRCS:%.cu=$(BUILD)/%.o)
 DEPS := $(OBJS:.o=.d)
 
+# ./bh is the name of both the CPU and the CUDA build, whose objects live in
+# different directories: after `make CUDA=1`, `make`, `make CUDA=1` the
+# binary would be newer than the CUDA objects and not be relinked. The stamp
+# records the build directory the binary was last linked from and changes
+# (so the binary is relinked) when that directory does.
+MODE_STAMP := build/$(BIN).mode
+$(shell mkdir -p build; [ "$$(cat $(MODE_STAMP) 2>/dev/null)" = "$(BUILD)" ] || echo "$(BUILD)" > $(MODE_STAMP))
+
 .PHONY: all test test-cuda test-parallel test-cli bench-radix clean
 all: $(BIN)
 
-$(BIN): $(OBJS)
-	$(CXX) $(LDFLAGS) $^ $(LDLIBS) -o $@
+$(BIN): $(OBJS) $(MODE_STAMP)
+	$(CXX) $(LDFLAGS) $(OBJS) $(LDLIBS) -o $@
 
 $(BUILD)/%.o: %.cpp
 	@mkdir -p $(dir $@)
