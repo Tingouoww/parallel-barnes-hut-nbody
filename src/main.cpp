@@ -64,7 +64,7 @@ const char* kUsage =
     "                          warp (warp-cooperative walk), joined by '+': sort+warp\n"
     "    --force-order NAME    morton | original (parallel force only)      [morton]\n"
     "    --chunk K             0 = contiguous static / chunk 1 dynamic,guided [0]\n"
-    "    --threads T           OpenMP threads (omp backend)                 [OpenMP default]\n"
+    "    --threads T           OpenMP threads (omp backend; cuda with --build lock) [OpenMP default]\n"
     "    --reorder             keep the particles in Morton order (omp backend; timed in build)\n"
     "  validation (never timed)\n"
     "    --validate-every K    compare with direct summation every K steps  [0 = off]\n"
@@ -160,9 +160,10 @@ void write_dump(const std::string& path, const bh::Particles& p) {
 }
 
 int run(const Config& c) {
-    const int threads = c.opt.backend == "omp"
-                            ? (c.opt.threads > 0 ? c.opt.threads : omp_get_max_threads())
-                            : 1;
+    // CPU threads of the run: the omp backend, and the CPU tree build of the
+    // cuda backend's hybrid flow with --build lock. Everything else uses one.
+    const bool openmp = c.opt.backend == "omp" || (c.opt.backend == "cuda" && c.opt.build == "lock");
+    const int threads = openmp ? (c.opt.threads > 0 ? c.opt.threads : omp_get_max_threads()) : 1;
     std::printf("bh: dist=%s n=%zu seed=%llu steps=%d theta=%g eps=%g dt=%g precision=%s "
                 "backend=%s build=%s com=%s force=%s threads=%d force_order=%s chunk=%d reorder=%d\n",
                 c.dist.c_str(), c.n, static_cast<unsigned long long>(c.seed), c.steps,

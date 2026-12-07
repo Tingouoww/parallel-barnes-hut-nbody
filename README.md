@@ -63,7 +63,7 @@ make test-cuda          # 以 CUDA_FMAD=false 編譯 ./bh_nofmad，測試 GPU pr
 | `--force` | `omp` 後端的受力計算策略：`seq`、`static`、`dynamic`、`guided`、`costzones`。`cuda` 後端：`seq`（依原始索引順序、各 thread 獨立走訪）、`sort`（每步先把粒子依 Morton 順序重排）、`warp`（warp 協同走訪），可用 `+` 組合，如 `sort+warp` | `seq` |
 | `--force-order` | 受力資料排列：`morton`（排序並實際重排受力 SoA）、`original`；costzones 必須使用 Morton | `morton` |
 | `--chunk` | 0 表示 static 連續平均分配、dynamic / guided 使用 chunk 1；正整數指定 chunk | 0 |
-| `--threads` | `omp` 後端的執行緒數（`cuda` 後端搭配 `--build lock` 時亦同）；CSV 額外記錄受力階段實際 team size | OpenMP 預設 |
+| `--threads` | `omp` 後端的執行緒數（`cuda` 後端搭配 `--build lock` 時是 CPU 建樹的執行緒數，CSV 的 `threads` 欄也記錄它）；CSV 額外記錄受力階段實際 team size | OpenMP 預設 |
 | `--validate-every K` | 每 K 步與 O(N²) 直接加總比較（不計時） | 0（關閉） |
 | `--reorder` | `omp` 後端：每步建樹前把粒子陣列依 Morton 順序重排，時間算在建樹階段；不能與 `--force-order original` 合用 | 關閉 |
 | `--check-tree` | 驗證時一併檢查樹結構，並與循序建樹逐節點比較 | 關閉 |
