@@ -66,6 +66,7 @@ void morton_keys(const ParticleView& p, const Octree& root, std::uint64_t* key, 
 
 // dst[i] = src[index[i]].
 void gather(const real* src, real* dst, const std::uint32_t* index, int n);
+void gather(const std::uint32_t* src, std::uint32_t* dst, const std::uint32_t* index, int n);
 
 // Tree construction from sorted Morton keys, the GPU version of
 // build_tree_morton. `key` holds the n keys in ascending order and order[a]

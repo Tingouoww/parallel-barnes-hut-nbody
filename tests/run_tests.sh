@@ -95,13 +95,6 @@ for config in "${configs[@]}"; do
                 read -r -a reference <<<"${config/warp/warp-ref}"
                 want=$(results "${reference[@]}" "${args[@]}")
                 name="identical to the host reference (warp-ref)"
-            elif [[ "$config" == *"--force sort"* ]]; then
-                # A strategy that reorders the particles validates a different
-                # sample and sums the energy in another order: only the tree and
-                # the number of interactions can be compared exactly.
-                want=$(grep '^step' <<<"$want")
-                got=$(grep '^step' <<<"$got")
-                name="same nodes and interactions as seq"
             fi
             if [ -n "$want" ] && [ "$want" = "$got" ]; then
                 ok "[$config] $dist, $name"
@@ -111,13 +104,11 @@ for config in "${configs[@]}"; do
 
             # The summary above is rounded: compare the final state of every
             # particle (positions, velocities, accelerations, cost) bit for bit.
-            # Not possible after --force sort without warp, whose particles end
-            # up in another order than in the sequential run.
+            # Backends that move the particles (--reorder, --force sort) put
+            # them back in their original order when they store them.
             if [[ "$config" == *"warp"* ]]; then
                 want_run=("${reference[@]}")
                 name="every particle identical to warp-ref, bit for bit"
-            elif [[ "$config" == *"--force sort"* ]]; then
-                continue
             else
                 want_run=(--backend seq)
                 name="every particle identical to seq, bit for bit"
