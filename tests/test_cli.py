@@ -83,6 +83,29 @@ class CliTests(unittest.TestCase):
             self.assertIn("CSV header mismatch", p.stderr)
             self.assertEqual(path.read_text(), "old,header\n")
 
+    def test_dump_and_csv_must_differ(self):
+        with tempfile.TemporaryDirectory() as folder:
+            csv_path, dump = Path(folder) / "run.csv", Path(folder) / "run.bin"
+            # The same file, also spelled another way: refused before anything is written.
+            for other in (csv_path, Path(folder) / "sub" / ".." / "run.csv"):
+                p = self.run_bh("--n", "4", "--steps", "1", "--csv", csv_path, "--dump", other, ok=False)
+                self.assertIn("same file", p.stderr)
+                self.assertFalse(csv_path.exists())
+            # A link to the CSV, which does not exist yet when the options are read.
+            link = Path(folder) / "link.bin"
+            link.symlink_to(csv_path)
+            p = self.run_bh("--n", "4", "--steps", "1", "--csv", csv_path, "--dump", link, ok=False)
+            self.assertIn("same file", p.stderr)
+            self.assertTrue(csv_path.read_text().startswith("dist,n,"))
+            # Different files: the dump holds 10 real arrays and the cost of each particle.
+            csv_path.unlink()
+            self.run_bh("--n", "4", "--steps", "1", "--csv", csv_path, "--dump", dump)
+            self.assertIn(dump.stat().st_size, (4 * (10 * 4 + 4), 4 * (10 * 8 + 4)))
+            # A failed write is reported.
+            if Path("/dev/full").exists():
+                p = self.run_bh("--n", "4", "--steps", "1", "--dump", "/dev/full", ok=False)
+                self.assertIn("cannot write", p.stderr)
+
     def test_invalid_options(self):
         for args in (["--chunk", "-1"], ["--threads", "-1"], ["--backend", "omp", "--force-order", "bad"],
                      ["--backend", "omp", "--force", "costzones", "--force-order", "original"],

@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <exception>
+#include <filesystem>
 #include <fstream>
 #include <iomanip>
 #include <stdexcept>
@@ -81,6 +82,14 @@ const char* kUsage =
     "                          ax ay az, m and cost to FILE as raw arrays (for exact comparisons)\n"
     "    --quiet               print only the summary\n";
 
+// Whether two paths name the same file, whether it exists yet or not.
+bool same_file(const std::string& a, const std::string& b) {
+    namespace fs = std::filesystem;
+    std::error_code ea, eb, eq;
+    const fs::path pa = fs::weakly_canonical(a, ea), pb = fs::weakly_canonical(b, eb);
+    return (!ea && !eb && pa == pb) || fs::equivalent(a, b, eq);
+}
+
 Config parse(int argc, char** argv) {
     Config c;
     for (int i = 1; i < argc; ++i) {
@@ -124,6 +133,8 @@ Config parse(int argc, char** argv) {
     if (c.n > 2000000000u) throw std::runtime_error("--n is limited to 2e9 (32-bit particle indices)");
     if (c.opt.chunk < 0) throw std::runtime_error("--chunk must be nonnegative");
     if (c.opt.threads < 0) throw std::runtime_error("--threads must be nonnegative");
+    if (!c.csv.empty() && !c.dump.empty() && same_file(c.csv, c.dump))
+        throw std::runtime_error("--csv and --dump name the same file: " + c.dump);
     return c;
 }
 
@@ -156,6 +167,7 @@ void write_dump(const std::string& path, const bh::Particles& p) {
     };
     for (const auto* v : {&p.x, &p.y, &p.z, &p.vx, &p.vy, &p.vz, &p.ax, &p.ay, &p.az, &p.m}) write(*v);
     write(p.cost);
+    out.close();  // flushes: a full disk shows up here
     if (!out) throw std::runtime_error("cannot write " + path);
 }
 
@@ -320,6 +332,9 @@ int run(const Config& c) {
     }
 
     if (!c.dump.empty()) {
+        // Checked again now that the CSV exists: a link to it could not be resolved earlier.
+        if (!c.csv.empty() && same_file(c.csv, c.dump))
+            throw std::runtime_error("--csv and --dump name the same file: " + c.dump);
         backend->store(particles);
         write_dump(c.dump, particles);
     }
