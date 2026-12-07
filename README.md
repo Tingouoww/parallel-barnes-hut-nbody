@@ -69,6 +69,7 @@ make test-cuda          # 以 CUDA_FMAD=false 編譯 ./bh_nofmad，測試 GPU pr
 | `--check-tree` | 驗證時一併檢查樹結構，並與循序建樹逐節點比較 | 關閉 |
 | `--max-err`、`--max-drift` | p99 相對誤差或能量漂移超過門檻時以狀態碼 2 結束 | 不檢查 |
 | `--csv FILE` | 每個時間步附加一列（設定、各階段秒數、節點數、交互作用次數、驗證結果） | 不輸出 |
+| `--dump FILE` | 最後一步結束後，把每個粒子的位置、速度、加速度、質量與 cost 以原始陣列寫入檔案，供逐位元比對（`cmp`） | 不輸出 |
 
 單位：G = 1、總質量 = 1、Plummer 尺度半徑 = 1。
 
@@ -149,7 +150,8 @@ experiments/
 2. 在 `src/cpu/` 新增實作檔。受力計算請呼叫 `force_on_particle()`，讓各策略只差在工作分配方式。
 3. 在 `src/cpu/cpu_backend.cpp` 的 `kBuild`、`kCom` 或 `kForce` 表加一行，名稱即為命令列的 `--build` / `--com` / `--force` 值。
 4. 用驗證測試確認：`CONFIGS="--backend omp --force dynamic" bash tests/run_tests.sh`。
-   測試會檢查誤差、能量與樹結構，以及一般分布下與循序後端的輸出一致性。
+   測試會檢查誤差、能量與樹結構，以及一般分布下與循序後端的輸出一致性：摘要（節點數、交互作用次數、誤差、能量）逐位數相同，
+   並以 `--dump` 比對 6 步後每個粒子的位置、速度、加速度與 cost 逐位元相同。
    `make test-parallel` 另在同一棵樹上逐位元比較每個粒子的加速度與 cost；
    重複 Morton key 的葉鏈順序可能因既有 lock 建樹競爭不同，不以兩次獨立建樹的逐位元結果判定排程正確性。
 
@@ -187,9 +189,9 @@ python3 scripts/analyze_q2.py --input results/q2-local --output docs/results/q2-
 
 **粒子排序（`--force sort`）**：Q3 的第一個開關。每步在建樹前於 GPU 上計算粒子的 Morton 碼（算式與 `Octree::morton_key` 相同，鍵值與 CPU 建樹算出的逐位元一致）、以 radix sort 排序（鍵值, 索引），再依結果重排位置、速度與質量，之後 thread i 處理的就是 Morton 順序的第 i 個粒子。粒子的編號因此每步改變；樹的空間分割不變，節點數與交互作用總數和未排序時相同。排序時間列在 `build: keys and sort (gpu)`。
 
-**warp 協同走訪（`--force warp`）**：Q3 的第二個開關，可與 `sort` 分別開關。同一個 warp 的 32 個 thread（連續的 32 個粒子）共用一個放在 shared memory 的走訪堆疊。只要其中任一個粒子需要展開某節點（節點太近，或節點包含該粒子），整個 warp 就一起展開；全部都接受時才用質心近似。這樣 warp 內的控制流程一致，代價是部分 thread 多算了交互作用，因此每粒子交互作用次數會增加、誤差只會變小。堆疊的每一項是（節點, 該深度取八分區用的位移, 每個 lane 一個位元的遮罩：節點是否包含該 lane 的粒子）。
+**warp 協同走訪（`--force warp`）**：Q3 的第二個開關，可與 `sort` 分別開關。同一個 warp 的 32 個 thread（連續的 32 個粒子）共用一個放在 shared memory 的走訪堆疊；堆疊只由 lane 0 讀寫，取出的項目以 `__shfl_sync` 廣播給其他 lane（warp vote 不保證記憶體順序，所有 lane 各自寫入再讀回會形成 data race）。只要其中任一個粒子需要展開某節點（節點太近，或節點包含該粒子），整個 warp 就一起展開；全部都接受時才用質心近似。這樣 warp 內的控制流程一致，代價是部分 thread 多算了交互作用，因此每粒子交互作用次數會增加。展開更多節點通常讓誤差下降，但不保證每個粒子都如此：原本互相抵消的近似誤差被部分換成精確值後，個別粒子的誤差可能變大。堆疊的每一項是（節點, 該深度取八分區用的位移, 每個 lane 一個位元的遮罩：節點是否包含該 lane 的粒子）。
 
-展開的節點與循序版本不同，所以另外用 `--force warp-ref` 驗證：它在 CPU 上對每 32 個連續粒子模擬相同的規則與相同的交互作用順序（`warp_reference.cu`，循序、很慢，只供驗證）。`make test-cuda` 要求 `warp` 與 `warp-ref`、`sort+warp` 與 `sort+warp-ref` 的結果逐位數相同。
+展開的節點與循序版本不同，所以另外用 `--force warp-ref` 驗證：它在 CPU 上對每 32 個連續粒子模擬相同的規則與相同的交互作用順序（`warp_reference.cu`，循序、很慢，只供驗證）。`make test-cuda` 要求 `warp` 與 `warp-ref`、`sort+warp` 與 `sort+warp-ref` 的摘要逐位數相同，並以 `--dump` 確認每個粒子的位置、速度、加速度與 cost 逐位元相同。
 
 **平行基本元件（`primitives.cu`，不使用 Thrust / CUB）**：
 
@@ -200,7 +202,7 @@ python3 scripts/analyze_q2.py --input results/q2-local --output docs/results/q2-
 
 **計時範圍**：`total_s` 是五個階段（邊界框、建樹、質心、受力、積分）的時間總和，不是兩步之間的實際延遲。不在其中的有：每步的統計 `step_stats()`（節點數，以及在 GPU 上以兩層 reduction 加總、只傳回 8 bytes 的交互作用總數）、驗證，以及驅動器輸出 CSV 與摘要的時間。
 
-**與循序版本的比較**：nvcc 預設會把乘加合併成 FMA，結果與 CPU 只差在最後幾個位元（誤差統計一致到三位有效數字左右）。以 `CUDA_FMAD=false` 編譯時，節點數、交互作用次數、誤差與能量和循序後端逐位數相同，`make test-cuda` 用這個方式驗證（`--force sort` 會改變粒子編號，只比對節點數與交互作用次數；`warp` 則與 `warp-ref` 比對）。兩種編譯方式的執行時間沒有可見差異。
+**與循序版本的比較**：nvcc 預設會把乘加合併成 FMA，結果與 CPU 只差在最後幾個位元（誤差統計一致到三位有效數字左右）。以 `CUDA_FMAD=false` 編譯時，節點數、交互作用次數、誤差與能量和循序後端逐位數相同，每個粒子的位置、速度、加速度與 cost 也逐位元相同（`--dump`），`make test-cuda` 用這個方式驗證（`--force sort` 會改變粒子編號，只比對節點數與交互作用次數；`warp` 則與 `warp-ref` 比對）。兩種編譯方式的執行時間沒有可見差異。
 
 ## 設計說明
 
