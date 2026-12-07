@@ -303,15 +303,17 @@ python3 scripts/analyze_q3.py results/q3-local
 ```
 
 - **`run_q3.py`**（只用 Python 標準函式庫）：`steps.csv` 以 `phase` 欄區分三種執行，`error` 與 `timing` 的執行順序打亂。加上 `--dry-run` 只列出要跑的組合。
-  - `error`：開關比較的每個分布、N 與 `--force` 跑一步並開啟驗證，取得誤差與交互作用次數。
+  - `error`：開關比較的每個分布、N、`--build` 與 `--force` 跑一步並開啟驗證，取得誤差與交互作用次數。
   - `timing`：不開驗證，跑開關比較（`switches`：`--build` × `--force`）與 N 掃描（`scaling`：設定檔列出的 GPU 與 CPU 設定）的所有組合，相同組合只跑一次，每個重複數次。
-  - `ncu`：以 Nsight Compute 量第 2 步的受力計算 kernel（分支效率、每個 warp 指令的平均執行緒數、occupancy、DRAM 與快取流量），結果在 `ncu.csv`，報告在 `ncu/*.ncu-rep`，可以用 `ncu-ui` 開啟。
-  - 混合版本的分段時間（位置傳回、CPU 建樹、樹傳到 GPU 等）只印在驅動器的輸出，另存在 `parts.csv`。`meta.json` 另外記錄 GPU、驅動、nvcc 與 ncu 的版本。
+  - `ncu`：以 Nsight Compute 量第 2 步的受力計算 kernel（分支效率、每個 warp 指令的平均執行緒數及其中 predicate 為真的部分、occupancy、DRAM 與快取流量），結果在 `ncu.csv`，報告在 `ncu/*.ncu-rep`，可以用 `ncu-ui` 開啟。
+  - 混合版本的分段時間（位置傳回、CPU 建樹、樹傳到 GPU 等）只印在驅動器的輸出，另存在 `parts.csv`（每一列帶有 `phase`，分析只用 `timing`）。`meta.json` 另外記錄 GPU、驅動、nvcc 與 ncu 的版本。
 - **設定檔**：`scaling.configs` 的每一項是一組 `bh` 參數，`max_n` 限制它跑到多大的 N。CPU 基準是 Q2 本機結果中 16 執行緒最快的 `--build morton --com level --force guided`。`q3-local.json` 是 N = 10⁴ 到 10⁷、重複 3 次，循序後端只跑到 10⁵，本機約 25 分鐘；`q3-full.json` 是 N = 10⁴ 到 10⁷ 每半個數量級一點、重複 5 次並綁定核心，給實驗機器用。
 - **`analyze_q3.py`**：輸出 `switches.csv`、`scaling.csv`、`ncu-summary.csv`、`summary.md`，以及（需要 matplotlib）`switches.png`、`scaling.png`、`ncu.png`。
   - 時間是每次執行取量測步的中位數，再取各次重複的中位數。
   - 開關的加速比以同一流程（`--build`）的 `--force seq` 為基準；N 掃描的加速比以各 CPU 設定為基準。
-  - `sort` 每步重排粒子編號，驗證抽到的粒子與 `seq` 不同，誤差只能比較統計量。
+  - 誤差依 `--build` × `--force` 各自驗證；抽樣依粒子的原始編號，各設定比較的是同一批粒子。
+  - 設定以 CSV 記錄的全部選項（後端、建樹、質心、受力、執行緒、`force_order`、`chunk`、`reorder`）區分；`omp` 與 cuda `--build lock` 的設定必須寫明 `--threads`。
+  - 「每個 warp 指令的平均執行緒」（`smsp__thread_inst_executed_per_inst_executed`）包含 predicate 為 false 的 lane，接近 32 只表示 warp 沒有分歧；`pred_on` 那一欄才是真正做事的 lane 數。
   - ncu 會把 GPU 時脈鎖在基準頻率，`kernel_ms` 只能彼此比較，不能和 `timing` 的時間比。
 
 ## 初步量測

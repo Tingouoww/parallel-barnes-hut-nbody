@@ -15,7 +15,7 @@ Writes to the output directory (standard library only):
 
 The phases:
 
-  error   one validated step per distribution, size and --force of the switches
+  error   one validated step per distribution, size, --build and --force of the switches
   timing  every configuration of the switches and of the scaling sweep, without validation,
           repeated; error and timing runs are shuffled together
   ncu     the force kernel of the second time step, once per distribution, size and --force
@@ -31,7 +31,8 @@ from pathlib import Path
 import experiment
 
 # Force-kernel metrics. Branch efficiency: share of branch instructions whose threads all take
-# the same target. Threads per warp instruction: 32 means no divergence and no idle lanes.
+# the same target. Threads per warp instruction: 32 means no divergence and no idle lanes; it
+# counts lanes whose predicate is false as well, the pred_on count leaves them out.
 NCU_METRICS = [
     "gpu__time_duration.sum",
     "smsp__sass_average_branch_targets_threads_uniform.pct",
@@ -40,6 +41,7 @@ NCU_METRICS = [
     "smsp__thread_inst_executed_per_inst_executed.ratio",
     "smsp__inst_executed.sum",
     "smsp__thread_inst_executed.sum",
+    "smsp__thread_inst_executed_pred_on.sum",
     "sm__warps_active.avg.pct_of_peak_sustained_active",
     "sm__maximum_warps_per_active_cycle_pct",
     "sm__throughput.avg.pct_of_peak_sustained_elapsed",
@@ -63,9 +65,9 @@ def cases(cfg):
     """(phase, repeat, bh arguments) of the error and timing runs."""
     sw, sc = cfg["switches"], cfg["scaling"]
     shape = ["--theta", str(cfg["theta"])]
-    for dist, n, force in itertools.product(sw["distributions"], sw["sizes"], sw["forces"]):
+    for dist, n, build, force in itertools.product(sw["distributions"], sw["sizes"], sw["builds"], sw["forces"]):
         yield "error", 0, shape + ["--dist", dist, "--n", str(n), "--steps", "1", "--validate-every", "1",
-                                   "--samples", str(cfg["samples"])] + cuda_args("gpu", force, sw["threads"])
+                                   "--samples", str(cfg["samples"])] + cuda_args(build, force, sw["threads"])
 
     timed = []  # (dist, n, configuration), each once
     for dist, n, build, force in itertools.product(sw["distributions"], sw["sizes"], sw["builds"], sw["forces"]):
@@ -166,8 +168,9 @@ def main():
     with (args.output / "steps.csv").open("w", newline="", encoding="utf-8") as steps, \
          (args.output / "parts.csv").open("w", newline="", encoding="utf-8") as parts:
         parts_writer = csv.writer(parts)
-        parts_writer.writerow(["phase", "repeat", "dist", "n", "backend", "build", "com", "force", "threads",
-                               "part", "seconds"])
+        config_columns = ("dist", "n", "backend", "build", "com", "force", "threads", "force_order", "chunk",
+                          "reorder")
+        parts_writer.writerow(["phase", "repeat", *config_columns, "part", "seconds"])
         for i, (phase, repeat, options) in enumerate(runs, 1):
             print(f"[{i}/{total}] {phase} {repeat} {' '.join(options)}", flush=True)
             stdout = experiment.run([args.binary, "--quiet", "--csv", str(one_run), "--seed", str(args.seed)]
@@ -182,8 +185,7 @@ def main():
                 steps_writer.writerow(dict(row, phase=phase, repeat=repeat))
             first = rows[0]
             for name, seconds in stage_parts(stdout):
-                parts_writer.writerow([phase, repeat] + [first[k] for k in ("dist", "n", "backend", "build", "com",
-                                                                             "force", "threads")] + [name, seconds])
+                parts_writer.writerow([phase, repeat] + [first[k] for k in config_columns] + [name, seconds])
             steps.flush()
             parts.flush()
 

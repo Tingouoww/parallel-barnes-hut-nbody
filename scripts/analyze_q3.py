@@ -13,7 +13,8 @@ switches.csv     per distribution, size, build and --force: stage times (median 
 scaling.csv      per distribution, size and configuration: force and whole-step time, and the
                  speedup of every configuration over each CPU configuration
 ncu-summary.csv  the force-kernel metrics with derived ratios: active threads per warp
-                 instruction as a share of 32, divergent branch share, sectors per request
+                 instruction as a share of 32 (with and without the lanes whose predicate is
+                 false), divergent branch share, sectors per request
 """
 import csv
 import json
@@ -22,24 +23,46 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+from run_q3 import cuda_args  # the arguments run_q3.py gives the switch runs
+
 STAGES = ("bbox_s", "build_s", "com_s", "force_s", "integrate_s", "total_s")
 FORCE_ORDER = {"seq": 0, "sort": 1, "warp": 2, "sort+warp": 3}
 
 
+FLAGS = {"--reorder"}  # bh options without a value
+
+
 def config_key(row):
-    return row["backend"], row["build"], row["com"], row["force"], int(row["threads"])
+    """Every setting the driver records in a CSV row, so that different runs never share a key."""
+    return (row["backend"], row["build"], row["com"], row["force"], int(row["threads"]), row["force_order"],
+            int(row["chunk"]), int(row["reorder"]))
 
 
 def args_key(args):
-    """The config_key a list of bh arguments produces (cuda and seq runs record one thread)."""
-    opt = dict(zip(args[::2], args[1::2]))
-    backend = opt.get("--backend", "seq")
-    threads = int(opt.get("--threads", 0)) if backend == "omp" else 1
-    return backend, opt.get("--build", "seq"), opt.get("--com", "seq"), opt.get("--force", "seq"), threads
+    """The config_key a list of bh arguments produces, with the driver's defaults."""
+    opt, i = {}, 0
+    while i < len(args):
+        if args[i] in FLAGS:
+            opt[args[i]] = True
+            i += 1
+        else:
+            opt[args[i]] = args[i + 1]
+            i += 2
+    backend, build, force = opt.get("--backend", "seq"), opt.get("--build", "seq"), opt.get("--force", "seq")
+    # As in main.cpp: OpenMP threads for the omp backend and for the CPU build of cuda --build lock.
+    if backend == "omp" or (backend == "cuda" and build == "lock"):
+        if "--threads" not in opt:
+            sys.exit(f"give --threads explicitly in the configuration: {' '.join(args)}")
+        threads = int(opt["--threads"])
+    else:
+        threads = 1
+    force_order = "original" if force == "seq" else opt.get("--force-order", "morton")
+    return (backend, build, opt.get("--com", "seq"), force, threads, force_order, int(opt.get("--chunk", 0)),
+            1 if opt.get("--reorder") else 0)
 
 
 def label(key):
-    backend, build, com, force, threads = key
+    backend, build, com, force, threads = key[:5]
     if backend == "cuda":
         return f"gpu {force}" if build == "gpu" else f"hybrid({build}) {force}"
     if backend == "omp":
@@ -58,7 +81,7 @@ def load(folder):
         for row in csv.DictReader(f):
             shape = (row["dist"], int(row["n"]))
             if row["phase"] == "error" and row["err_median"]:
-                errors[shape + (row["force"],)] = row
+                errors[shape + config_key(row)] = row
             elif row["phase"] == "timing" and row["is_warmup"] == "0":
                 cell = timed[shape + config_key(row)]
                 for stage in STAGES:
@@ -69,6 +92,8 @@ def load(folder):
     parts = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
     with (folder / "parts.csv").open(newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
+            if row["phase"] != "timing":  # the error runs are a single validated step
+                continue
             parts[(row["dist"], int(row["n"])) + config_key(row)][row["part"]][row["repeat"]].append(float(row["seconds"]))
     parts = {key: {name: median_of_repeats(rep) for name, rep in cell.items()} for key, cell in parts.items()}
 
@@ -86,13 +111,13 @@ def switches(cfg, errors, times, parts):
     for dist in sw["distributions"]:
         for n in sw["sizes"]:
             for build in sw["builds"]:
-                key = lambda force: (dist, n) + args_key(["--backend", "cuda", "--build", build, "--force", force])
+                key = lambda force: (dist, n) + args_key(cuda_args(build, force, sw["threads"]))
                 base = times.get(key("seq"))
                 for force in sw["forces"]:
                     t = times.get(key(force))
                     if t is None:
                         continue
-                    err = errors.get((dist, n, force), {})
+                    err = errors.get(key(force), {})
                     row = dict(dist=dist, n=n, build=build, force=force, **{s: t[s] for s in STAGES},
                                interactions_per_particle=t["interactions"],
                                force_speedup_vs_seq=base["force_s"] / t["force_s"] if base else "",
@@ -133,6 +158,9 @@ def ncu_summary(rows):
             branch_efficiency_pct=num(r, "smsp__sass_average_branch_targets_threads_uniform.pct"),
             threads_per_warp_inst=num(r, "smsp__thread_inst_executed_per_inst_executed.ratio"),
             warp_execution_efficiency_pct=100 * num(r, "smsp__thread_inst_executed_per_inst_executed.ratio") / 32,
+            # Without the lanes whose predicate is false (older ncu.csv files lack the metric).
+            threads_per_warp_inst_pred_on=num(r, "smsp__thread_inst_executed_pred_on.sum") / num(r, "smsp__inst_executed.sum")
+            if r.get("smsp__thread_inst_executed_pred_on.sum") else "",
             divergent_branch_share_pct=100 * num(r, "smsp__sass_branch_targets_threads_divergent.sum")
             / num(r, "smsp__sass_branch_targets.sum"),
             warp_instructions_millions=num(r, "smsp__inst_executed.sum") / 1e6,
@@ -187,8 +215,8 @@ def markdown(sw, sc, nc):
             if r["force"] in ("seq", "sort+warp"):
                 cells = [fmt(1000 * r[p], ".2f") if r[p] not in ("", 0, 0.0) else "" for p in part_names]
                 lines.append(f"| {r['dist']} | {r['n']:,} | {r['build']} | {r['force']} | " + " | ".join(cells) + " |")
-        lines += ["", "誤差是 1000 個抽樣粒子相對於直接加總的相對誤差。`sort` 每步重排粒子編號，抽到的粒子與 `seq` 不同，"
-                  "誤差只能比較統計量。", ""]
+        lines += ["", "誤差是抽樣粒子相對於直接加總的相對誤差，每個流程與 `--force` 各自驗證一次。"
+                  "抽樣依粒子的原始編號（`sort` 重排後會放回原本順序），所以每一列比較的是同一批粒子。", ""]
 
     configs = list(dict.fromkeys(r["config"] for r in sc))
     cpu = [c for c in configs if not c.startswith(("gpu", "hybrid"))]
@@ -209,12 +237,13 @@ def markdown(sw, sc, nc):
 
     if nc:
         lines += ["**受力計算 kernel（Nsight Compute）**：ncu 會把時脈鎖在基準頻率，kernel 時間只能彼此比較", "",
-                  "| 分布 | N | --force | kernel ms | 分支效率 % | 每個 warp 指令的平均執行緒 | warp 指令（百萬） | "
-                  "achieved occupancy % | DRAM 讀取 MB | L1 命中 % | L2 命中 % | 每次請求的 sector |",
-                  "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+                  "| 分布 | N | --force | kernel ms | 分支效率 % | 每個 warp 指令的平均執行緒 | 同上，不含 predicate 為 false | "
+                  "warp 指令（百萬） | achieved occupancy % | DRAM 讀取 MB | L1 命中 % | L2 命中 % | 每次請求的 sector |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for r in nc:
             lines.append(f"| {r['dist']} | {r['n']:,} | {r['force']} | {r['kernel_ms']:.2f} | "
-                         f"{r['branch_efficiency_pct']:.1f} | {r['threads_per_warp_inst']:.1f} | "
+                         f"{r['branch_efficiency_pct']:.2f} | {r['threads_per_warp_inst']:.1f} | "
+                         f"{fmt(r['threads_per_warp_inst_pred_on'], '.1f')} | "
                          f"{r['warp_instructions_millions']:.0f} | {r['achieved_occupancy_pct']:.1f} | "
                          f"{r['dram_read_mb']:.0f} | {r['l1_hit_pct']:.1f} | {r['l2_hit_pct']:.1f} | "
                          f"{r['sectors_per_request']:.2f} |")
@@ -270,11 +299,15 @@ def plot(sw, sc, nc, folder):
         forces = list(dict.fromkeys(r["force"] for r in sel))
         fig, axes = plt.subplots(1, 2, figsize=(10, 4), squeeze=False)
         width = 0.8 / len(dists)
+        pred_on = all(r["threads_per_warp_inst_pred_on"] != "" for r in sel)
         for ax, (metric, title) in zip(axes[0], [("branch_efficiency_pct", "branch efficiency (%)"),
-                                                  ("warp_execution_efficiency_pct",
-                                                   "active threads per warp instruction (% of 32)")]):
+                                                  ("threads_per_warp_inst_pred_on" if pred_on
+                                                   else "warp_execution_efficiency_pct",
+                                                   "threads per warp instruction, predicate on (% of 32)" if pred_on
+                                                   else "active threads per warp instruction (% of 32)")]):
+            scale = 100 / 32 if metric == "threads_per_warp_inst_pred_on" else 1
             for j, dist in enumerate(dists):
-                values = {r["force"]: r[metric] for r in sel if r["dist"] == dist}
+                values = {r["force"]: scale * r[metric] for r in sel if r["dist"] == dist}
                 ax.bar([i + j * width for i in range(len(forces))], [values.get(f, 0) for f in forces], width,
                        label=dist)
             ax.set_xticks([i + width * (len(dists) - 1) / 2 for i in range(len(forces))], forces)
