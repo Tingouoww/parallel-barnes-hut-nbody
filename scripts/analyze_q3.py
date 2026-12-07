@@ -62,11 +62,19 @@ def args_key(args):
 
 
 def label(key):
-    backend, build, com, force, threads = key[:5]
+    """A short name for a configuration; settings left at the driver's defaults are not shown."""
+    backend, build, com, force, threads, force_order, chunk, reorder = key
     if backend == "cuda":
         return f"gpu {force}" if build == "gpu" else f"hybrid({build}) {force}"
     if backend == "omp":
-        return f"omp {build}/{com}/{force} {threads}t"
+        name = f"omp {build}/{com}/{force} {threads}t"
+        if force != "seq" and force_order != "morton":
+            name += f" order={force_order}"
+        if chunk:
+            name += f" chunk={chunk}"
+        if reorder:
+            name += " reorder"
+        return name
     return "cpu seq"
 
 
@@ -129,7 +137,10 @@ def switches(cfg, errors, times, parts):
 
 def scaling(cfg, times):
     sc = cfg["scaling"]
-    keys = [args_key(c["args"]) for c in sc["configs"]]
+    keys = list(dict.fromkeys(args_key(c["args"]) for c in sc["configs"]))
+    labels = [label(k) for k in keys]
+    if len(set(labels)) != len(labels):
+        sys.exit(f"two scaling configurations share a label: {labels}")
     cpu = [k for k in keys if k[0] != "cuda"]
     table = []
     for dist in sc["distributions"]:

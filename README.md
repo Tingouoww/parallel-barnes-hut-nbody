@@ -311,7 +311,7 @@ python3 scripts/analyze_q3.py results/q3-local
   - `timing`：不開驗證，跑開關比較（`switches`：`--build` × `--force`）與 N 掃描（`scaling`：設定檔列出的 GPU 與 CPU 設定）的所有組合，相同組合只跑一次，每個重複數次。
   - `ncu`：以 Nsight Compute 量第 2 步的受力計算 kernel（分支效率、每個 warp 指令的平均執行緒數及其中 predicate 為真的部分、occupancy、DRAM 與快取流量），結果在 `ncu.csv`，報告在 `ncu/*.ncu-rep`，可以用 `ncu-ui` 開啟。
   - 混合版本的分段時間（位置傳回、CPU 建樹、樹傳到 GPU 等）只印在驅動器的輸出，另存在 `parts.csv`（每一列帶有 `phase`，分析只用 `timing`）。`meta.json` 另外記錄 GPU、驅動、nvcc 與 ncu 的版本。
-- **設定檔**：`scaling.configs` 的每一項是一組 `bh` 參數，`max_n` 限制它跑到多大的 N。CPU 基準是 Q2 本機結果中 16 執行緒最快的 `--build morton --com level --force guided`。`q3-local.json` 是 N = 10⁴ 到 10⁷、重複 3 次，循序後端只跑到 10⁵，共 180 次執行與 24 個 Nsight profile，本機約 24 分鐘；`q3-full.json` 是 N = 10⁴ 到 10⁷ 每半個數量級一點、重複 5 次並綁定核心，給實驗機器用。
+- **設定檔**：`scaling.configs` 的每一項是一組 `bh` 參數，`max_n` 限制它跑到多大的 N。CPU 基準是本實驗採用的 16 執行緒基準 `--backend omp --build morton --com level --force guided --threads 16`。分析以完整設定（含 `--chunk`、`--force-order`、`--reorder`）區分各組，標籤會標出與預設不同的設定，兩組設定的標籤相同時分析會停下並報錯。`q3-local.json` 是 N = 10⁴ 到 10⁷、重複 3 次，循序後端只跑到 10⁵，共 180 次執行與 24 個 Nsight profile，本機約 24 分鐘；`q3-full.json` 是 N = 10⁴ 到 10⁷ 每半個數量級一點、重複 5 次並綁定核心，給實驗機器用。
 - **`analyze_q3.py`**：輸出 `switches.csv`、`scaling.csv`、`ncu-summary.csv`、`summary.md`，以及（需要 matplotlib）`switches.png`、`scaling.png`、`ncu.png`。
   - 時間是每次執行取量測步的中位數，再取各次重複的中位數。
   - 開關的加速比以同一流程（`--build`）的 `--force seq` 為基準；N 掃描的加速比以各 CPU 設定為基準。
@@ -461,6 +461,6 @@ Nsight Compute 量到的受力計算 kernel（全 GPU 流程，Plummer，N = 10�
 - 混合版本每步的傳輸約 4 ms（位置傳回 1.5 ms、樹傳到裝置 2.1 ms、質心 0.5 ms）。
 - N = 10⁷（Plummer，全 GPU，`sort+warp`）：樹建構 0.103、質心計算 0.021、受力計算 0.770、總計 0.896 秒。
 - 未排序時（`--build gpu --force seq`）受力計算為 1.10 秒（uniform）與 1.55 秒（Plummer），比混合版本搭配 `--build lock` 的 0.76 與 0.95 秒慢。兩者的樹相同、只有節點編號不同，原因尚未分析。
-- 整步時間（五個階段的總和）`gpu sort+warp` 相對 16 執行緒的 OpenMP 基準（`--build morton --com level --force guided`）：N = 10⁴ 時 3–4 倍、10⁵ 時 7–10 倍、10⁶ 時 9 倍（uniform）與 14 倍（Plummer）。
+- 整步時間（五個階段的總和）`gpu sort+warp` 相對本實驗採用的 16 執行緒基準（`--backend omp --build morton --com level --force guided --threads 16`）：N = 10⁴ 時 3–4 倍、10⁵ 時 7–10 倍、10⁶ 時 9 倍（uniform）與 14 倍（Plummer）。
 
 GPU 基本元件（RTX 3060，隨機資料）：prefix sum 10⁶ 個元素 0.06 ms、10⁷ 個 0.5 ms；radix sort 10⁶ 筆 9 ms、10⁷ 筆 96 ms。
