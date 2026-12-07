@@ -39,6 +39,10 @@ struct DeviceTree {
 // six numbers to the host, so it is complete on return.
 BBox bbox(const ParticleView& p, DeviceBuffer<real>& scratch);
 
+// Sum of the per-particle interaction counts, by a two-level reduction like
+// bbox. Copies the total (8 bytes) to the host, so it is complete on return.
+std::uint64_t total_cost(const std::uint32_t* cost, int n, DeviceBuffer<unsigned long long>& scratch);
+
 // v += a * dt_kick; x += v * dt_drift.
 void integrate(const ParticleView& p, real dt_kick, real dt_drift);
 

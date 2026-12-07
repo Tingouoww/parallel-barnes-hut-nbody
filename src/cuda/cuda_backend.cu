@@ -3,7 +3,9 @@
 //
 // --build selects where the tree comes from:
 //   gpu        built on the GPU from sorted Morton keys, centre of mass on the
-//              GPU as well: nothing is transferred during a time step
+//              GPU as well: a time step copies only the bounding box and the
+//              node count to the host (and, for the statistics, the total
+//              interaction count)
 //   seq, lock  the hybrid flow: positions are copied to the host, the tree is
 //              built and its centre of mass computed on the CPU, and both are
 //              copied to the device, every time step
@@ -191,8 +193,8 @@ public:
         StepStats s;
         s.nodes = gpu_build_ ? tree_dev_.nodes
                              : static_cast<std::uint64_t>(tree_.num_nodes() - tree_.blank_nodes);
-        cost_.download(host_.cost.data(), host_.size());
-        for (std::uint32_t c : host_.cost) s.interactions += c;
+        // Added up on the GPU: only the total crosses to the host.
+        s.interactions = cuda::total_cost(cost_.data(), static_cast<int>(host_.size()), cost_sum_);
         return s;
     }
 
@@ -307,6 +309,7 @@ private:
     cuda::DeviceTree tree_dev_;
     DeviceBuffer<std::uint64_t> key_;  // keys in particle order (see particle_keys)
     DeviceBuffer<real> scratch_;
+    mutable DeviceBuffer<unsigned long long> cost_sum_;  // step_stats
 
     // Sorting and the GPU build.
     cuda::RadixSort sorter_;
