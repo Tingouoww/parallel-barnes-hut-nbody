@@ -3,7 +3,9 @@
 //
 // --build selects where the tree comes from:
 //   gpu        built on the GPU from sorted Morton keys, centre of mass on the
-//              GPU as well: nothing is transferred during a time step
+//              GPU as well: a time step copies only the bounding box and the
+//              node count to the host (and, for the statistics, the total
+//              interaction count)
 //   seq, lock  the hybrid flow: positions are copied to the host, the tree is
 //              built and its centre of mass computed on the CPU, and both are
 //              copied to the device, every time step
@@ -87,6 +89,12 @@ public:
         az_.upload(p.az.data(), n);
         m_.upload(p.m.data(), n);
         cost_.upload(p.cost.data(), n);
+        if (sort_) {
+            // id_[j]: the index in `p` of the particle now in slot j.
+            std::vector<std::uint32_t> id(n);
+            for (std::size_t i = 0; i < n; ++i) id[i] = static_cast<std::uint32_t>(i);
+            id_.upload(id.data(), n);
+        }
     }
 
     void store(Particles& out) override {
@@ -100,7 +108,24 @@ public:
         az_.download(host_.az.data(), n);
         cost_.download(host_.cost.data(), n);
         out = host_;
+        if (!sort_) return;
+        // Sorting moves the particles every step: put them back in the order
+        // they were loaded in, so a particle keeps its index (validation
+        // samples the same particles, --dump files can be compared).
+        std::vector<std::uint32_t> id(n);
+        id_.download(id.data(), n);
+        for (std::size_t j = 0; j < n; ++j) {
+            const std::uint32_t i = id[j];
+            out.x[i] = host_.x[j]; out.y[i] = host_.y[j]; out.z[i] = host_.z[j];
+            out.vx[i] = host_.vx[j]; out.vy[i] = host_.vy[j]; out.vz[i] = host_.vz[j];
+            out.ax[i] = host_.ax[j]; out.ay[i] = host_.ay[j]; out.az[i] = host_.az[j];
+            out.m[i] = host_.m[j]; out.cost[i] = host_.cost[j];
+        }
     }
+
+    // With sort, the tree indexes the particles in their sorted order, which
+    // store() leaves in host_.
+    const Particles* host_particles() const override { return sort_ ? &host_ : nullptr; }
 
     void compute_bbox() override { box_ = cuda::bbox(particles(), scratch_); }
 
@@ -191,8 +216,8 @@ public:
         StepStats s;
         s.nodes = gpu_build_ ? tree_dev_.nodes
                              : static_cast<std::uint64_t>(tree_.num_nodes() - tree_.blank_nodes);
-        cost_.download(host_.cost.data(), host_.size());
-        for (std::uint32_t c : host_.cost) s.interactions += c;
+        // Added up on the GPU: only the total crosses to the host.
+        s.interactions = cuda::total_cost(cost_.data(), static_cast<int>(host_.size()), cost_sum_);
         return s;
     }
 
@@ -254,6 +279,9 @@ private:
                 cuda::gather(a->data(), tmp_.data(), sort_index_.data(), static_cast<int>(n));
                 a->swap(tmp_);
             }
+            id_tmp_.reserve(n);
+            cuda::gather(id_.data(), id_tmp_.data(), sort_index_.data(), static_cast<int>(n));
+            id_.swap(id_tmp_);
         }
         cuda::sync("particle sort");
     }
@@ -307,6 +335,8 @@ private:
     cuda::DeviceTree tree_dev_;
     DeviceBuffer<std::uint64_t> key_;  // keys in particle order (see particle_keys)
     DeviceBuffer<real> scratch_;
+    mutable DeviceBuffer<unsigned long long> cost_sum_;  // step_stats
+    DeviceBuffer<std::uint32_t> id_, id_tmp_;            // with sort: original index of each slot
 
     // Sorting and the GPU build.
     cuda::RadixSort sorter_;

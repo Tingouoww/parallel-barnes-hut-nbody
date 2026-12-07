@@ -39,6 +39,10 @@ struct DeviceTree {
 // six numbers to the host, so it is complete on return.
 BBox bbox(const ParticleView& p, DeviceBuffer<real>& scratch);
 
+// Sum of the per-particle interaction counts, by a two-level reduction like
+// bbox. Copies the total (8 bytes) to the host, so it is complete on return.
+std::uint64_t total_cost(const std::uint32_t* cost, int n, DeviceBuffer<unsigned long long>& scratch);
+
 // v += a * dt_kick; x += v * dt_drift.
 void integrate(const ParticleView& p, real dt_kick, real dt_drift);
 
@@ -62,6 +66,7 @@ void morton_keys(const ParticleView& p, const Octree& root, std::uint64_t* key, 
 
 // dst[i] = src[index[i]].
 void gather(const real* src, real* dst, const std::uint32_t* index, int n);
+void gather(const std::uint32_t* src, std::uint32_t* dst, const std::uint32_t* index, int n);
 
 // Tree construction from sorted Morton keys, the GPU version of
 // build_tree_morton. `key` holds the n keys in ascending order and order[a]

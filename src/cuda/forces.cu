@@ -78,8 +78,10 @@ __global__ void force_kernel(ParticleView p, TreeView t, real theta2, real eps2,
 //
 // A stack entry is a node, the shift that selects the octant of a key at the
 // depth of that node, and a mask with one bit per lane: set when the node
-// contains the particle of that lane. Every lane computes the same entry and
-// stores it itself, so a lane always reads back what it wrote.
+// contains the particle of that lane. Every lane computes the same entry, but
+// only lane 0 reads and writes the stack: the other lanes get a popped entry
+// from lane 0 with a shuffle. Warp votes do not order memory accesses, so
+// letting every lane store the entry and read it back would be a data race.
 //
 // forces_warp_reference (warp_reference.cu) is the same walk on the host.
 
@@ -109,17 +111,32 @@ __global__ void force_warp_kernel(ParticleView p, TreeView t, real theta2, real 
         ++count;
     };
 
+    // sp is the same in every lane: it changes only after a warp vote.
     int sp = 0;
-    s_node[warp][sp] = 0;
-    s_inside[warp][sp] = __ballot_sync(all, active);
-    s_shift[warp][sp] = Octree::ROOT_SHIFT;
-    ++sp;
+    auto push = [&](std::int32_t node, std::uint32_t inside, int shift) {
+        if (lane == 0) {
+            s_node[warp][sp] = node;
+            s_inside[warp][sp] = inside;
+            s_shift[warp][sp] = shift;
+        }
+        ++sp;
+    };
+    push(0, __ballot_sync(all, active), Octree::ROOT_SHIFT);
 
     while (sp > 0) {
         --sp;
-        const std::int32_t node = s_node[warp][sp];
-        const int shift = s_shift[warp][sp];
-        const bool inside = (s_inside[warp][sp] >> lane) & 1;
+        std::int32_t node = 0;
+        std::uint32_t inside_mask = 0;
+        int shift = 0;
+        if (lane == 0) {
+            node = s_node[warp][sp];
+            inside_mask = s_inside[warp][sp];
+            shift = s_shift[warp][sp];
+        }
+        node = __shfl_sync(all, node, 0);
+        inside_mask = __shfl_sync(all, inside_mask, 0);
+        shift = __shfl_sync(all, shift, 0);
+        const bool inside = (inside_mask >> lane) & 1;
         const int own = inside ? static_cast<int>((key >> shift) & 7) : -1;
         const std::int32_t* ch = t.child + 8 * static_cast<std::size_t>(node);
 
@@ -132,10 +149,7 @@ __global__ void force_warp_kernel(ParticleView p, TreeView t, real theta2, real 
                 const bool mine = k == own;
                 const bool open = active && (mine || !(t.size[c] * t.size[c] < theta2 * d2));
                 if (__any_sync(all, open)) {
-                    s_node[warp][sp] = c;
-                    s_inside[warp][sp] = __ballot_sync(all, mine);
-                    s_shift[warp][sp] = shift - 3;
-                    ++sp;
+                    push(c, __ballot_sync(all, mine), shift - 3);
                 } else if (active) {
                     add(t.mass[c], dx, dy, dz, d2);
                 }

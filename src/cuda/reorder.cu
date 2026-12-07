@@ -28,7 +28,8 @@ __global__ void morton_kernel(const real* x, const real* y, const real* z, int n
     index[i] = static_cast<std::uint32_t>(i);
 }
 
-__global__ void gather_kernel(const real* src, real* dst, const std::uint32_t* index, int n) {
+template <class T>
+__global__ void gather_kernel(const T* src, T* dst, const std::uint32_t* index, int n) {
     const int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i < n) dst[i] = src[index[i]];
 }
@@ -42,6 +43,10 @@ void morton_keys(const ParticleView& p, const Octree& root, std::uint64_t* key, 
 }
 
 void gather(const real* src, real* dst, const std::uint32_t* index, int n) {
+    gather_kernel<<<(n + kBlock - 1) / kBlock, kBlock>>>(src, dst, index, n);
+}
+
+void gather(const std::uint32_t* src, std::uint32_t* dst, const std::uint32_t* index, int n) {
     gather_kernel<<<(n + kBlock - 1) / kBlock, kBlock>>>(src, dst, index, n);
 }
 
