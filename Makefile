@@ -43,7 +43,9 @@ endif
 SRCS := $(wildcard src/*.cpp) $(wildcard src/cpu/*.cpp)
 
 ifeq ($(CUDA),1)
-BUILD    := $(BUILD)-cuda
+# The GPU architecture is part of the directory, so changing CUDA_ARCH
+# recompiles the objects instead of reusing ones built for another GPU.
+BUILD    := $(BUILD)-cuda-$(CUDA_ARCH)
 CPPFLAGS += -DBH_CUDA
 CU_SRCS  := $(wildcard src/cuda/*.cu)
 LDLIBS   += -L$(CUDA_HOME)/lib64 -lcudart
