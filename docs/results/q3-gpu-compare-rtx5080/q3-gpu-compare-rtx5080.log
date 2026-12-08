@@ -1,0 +1,158 @@
+[1/164] timing 0 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend omp --build morton --com level --force guided --threads 16
+[2/164] timing 4 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force warp --threads 16
+[3/164] timing 2 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[4/164] timing 2 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force warp --threads 16
+[5/164] timing 2 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force seq --threads 16
+[6/164] timing 1 --theta 0.5 --dist plummer --n 10000000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[7/164] timing 3 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort --threads 16
+[8/164] timing 4 --theta 0.5 --dist plummer --n 100000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[9/164] timing 1 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force seq --threads 16
+[10/164] timing 3 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[11/164] timing 4 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[12/164] timing 2 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort --threads 16
+[13/164] timing 2 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force warp
+[14/164] error 0 --theta 0.5 --dist plummer --n 1000000 --steps 1 --validate-every 1 --samples 1000 --backend cuda --build gpu --force sort
+[15/164] timing 3 --theta 0.5 --dist plummer --n 10000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[16/164] timing 2 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[17/164] timing 3 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort --threads 16
+[18/164] timing 0 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[19/164] timing 0 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort --threads 16
+[20/164] timing 4 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[21/164] timing 4 --theta 0.5 --dist plummer --n 100000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[22/164] timing 4 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[23/164] timing 4 --theta 0.5 --dist plummer --n 10000000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[24/164] timing 4 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force seq --threads 16
+[25/164] timing 2 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort
+[26/164] timing 0 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force warp
+[27/164] timing 2 --theta 0.5 --dist plummer --n 100000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[28/164] timing 3 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort
+[29/164] timing 3 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort
+[30/164] error 0 --theta 0.5 --dist uniform --n 1000000 --steps 1 --validate-every 1 --samples 1000 --backend cuda --build gpu --force sort
+[31/164] timing 4 --theta 0.5 --dist plummer --n 100000 --steps 6 --warmup 1 --backend omp --build morton --com level --force guided --threads 16
+[32/164] timing 0 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[33/164] timing 2 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[34/164] timing 0 --theta 0.5 --dist plummer --n 10000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[35/164] error 0 --theta 0.5 --dist plummer --n 1000000 --steps 1 --validate-every 1 --samples 1000 --backend cuda --build gpu --force seq
+[36/164] timing 3 --theta 0.5 --dist plummer --n 10000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[37/164] timing 2 --theta 0.5 --dist plummer --n 10000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[38/164] timing 4 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[39/164] timing 4 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force warp
+[40/164] timing 0 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort
+[41/164] timing 3 --theta 0.5 --dist plummer --n 10000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[42/164] timing 0 --theta 0.5 --dist plummer --n 10000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[43/164] timing 2 --theta 0.5 --dist plummer --n 10000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[44/164] timing 2 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[45/164] timing 3 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force seq --threads 16
+[46/164] timing 1 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort --threads 16
+[47/164] timing 1 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[48/164] timing 0 --theta 0.5 --dist plummer --n 10000 --steps 6 --warmup 1 --backend omp --build morton --com level --force guided --threads 16
+[49/164] timing 4 --theta 0.5 --dist plummer --n 10000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[50/164] timing 3 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force warp --threads 16
+[51/164] timing 1 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort --threads 16
+[52/164] timing 4 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force seq --threads 16
+[53/164] error 0 --theta 0.5 --dist plummer --n 1000000 --steps 1 --validate-every 1 --samples 1000 --backend cuda --build lock --force warp --threads 16
+[54/164] timing 0 --theta 0.5 --dist plummer --n 10000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[55/164] timing 4 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort
+[56/164] error 0 --theta 0.5 --dist plummer --n 1000000 --steps 1 --validate-every 1 --samples 1000 --backend cuda --build gpu --force warp
+[57/164] timing 0 --theta 0.5 --dist plummer --n 10000000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[58/164] timing 0 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort
+[59/164] timing 1 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[60/164] timing 3 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force warp
+[61/164] timing 2 --theta 0.5 --dist plummer --n 10000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[62/164] timing 3 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[63/164] timing 1 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort
+[64/164] timing 0 --theta 0.5 --dist plummer --n 100000 --steps 6 --warmup 1 --backend omp --build morton --com level --force guided --threads 16
+[65/164] timing 4 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort --threads 16
+[66/164] timing 1 --theta 0.5 --dist plummer --n 10000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[67/164] error 0 --theta 0.5 --dist uniform --n 1000000 --steps 1 --validate-every 1 --samples 1000 --backend cuda --build gpu --force sort+warp
+[68/164] timing 1 --theta 0.5 --dist plummer --n 10000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[69/164] timing 2 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force seq --threads 16
+[70/164] timing 3 --theta 0.5 --dist plummer --n 10000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[71/164] timing 1 --theta 0.5 --dist plummer --n 100000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[72/164] timing 0 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force seq --threads 16
+[73/164] error 0 --theta 0.5 --dist plummer --n 1000000 --steps 1 --validate-every 1 --samples 1000 --backend cuda --build lock --force sort --threads 16
+[74/164] timing 4 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend omp --build morton --com level --force guided --threads 16
+[75/164] timing 3 --theta 0.5 --dist plummer --n 100000 --steps 6 --warmup 1 --backend omp --build morton --com level --force guided --threads 16
+[76/164] error 0 --theta 0.5 --dist plummer --n 1000000 --steps 1 --validate-every 1 --samples 1000 --backend cuda --build gpu --force sort+warp
+[77/164] timing 1 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[78/164] timing 3 --theta 0.5 --dist plummer --n 100000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[79/164] timing 1 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force warp
+[80/164] timing 0 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force warp --threads 16
+[81/164] timing 4 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort --threads 16
+[82/164] timing 1 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[83/164] timing 0 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[84/164] timing 1 --theta 0.5 --dist plummer --n 10000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[85/164] error 0 --theta 0.5 --dist uniform --n 1000000 --steps 1 --validate-every 1 --samples 1000 --backend cuda --build lock --force seq --threads 16
+[86/164] timing 2 --theta 0.5 --dist plummer --n 10000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[87/164] timing 1 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force warp --threads 16
+[88/164] timing 2 --theta 0.5 --dist plummer --n 100000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[89/164] timing 3 --theta 0.5 --dist plummer --n 100000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[90/164] timing 2 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[91/164] timing 0 --theta 0.5 --dist plummer --n 100000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[92/164] timing 0 --theta 0.5 --dist plummer --n 100000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[93/164] timing 4 --theta 0.5 --dist plummer --n 10000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[94/164] timing 2 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort --threads 16
+[95/164] timing 2 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend omp --build morton --com level --force guided --threads 16
+[96/164] timing 1 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force warp
+[97/164] timing 1 --theta 0.5 --dist plummer --n 100000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[98/164] timing 2 --theta 0.5 --dist plummer --n 10000 --steps 6 --warmup 1 --backend omp --build morton --com level --force guided --threads 16
+[99/164] timing 3 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[100/164] timing 0 --theta 0.5 --dist plummer --n 10000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[101/164] timing 2 --theta 0.5 --dist plummer --n 100000 --steps 6 --warmup 1 --backend omp --build morton --com level --force guided --threads 16
+[102/164] error 0 --theta 0.5 --dist plummer --n 1000000 --steps 1 --validate-every 1 --samples 1000 --backend cuda --build lock --force sort+warp --threads 16
+[103/164] timing 3 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force seq --threads 16
+[104/164] timing 2 --theta 0.5 --dist plummer --n 100000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[105/164] timing 2 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[106/164] timing 0 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[107/164] error 0 --theta 0.5 --dist plummer --n 1000000 --steps 1 --validate-every 1 --samples 1000 --backend cuda --build lock --force seq --threads 16
+[108/164] timing 2 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force warp
+[109/164] timing 1 --theta 0.5 --dist plummer --n 10000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[110/164] timing 3 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[111/164] timing 4 --theta 0.5 --dist plummer --n 10000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[112/164] timing 4 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[113/164] timing 0 --theta 0.5 --dist plummer --n 100000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[114/164] timing 4 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort
+[115/164] timing 4 --theta 0.5 --dist plummer --n 10000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[116/164] timing 3 --theta 0.5 --dist plummer --n 10000000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[117/164] timing 2 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force warp --threads 16
+[118/164] timing 3 --theta 0.5 --dist plummer --n 10000 --steps 6 --warmup 1 --backend omp --build morton --com level --force guided --threads 16
+[119/164] timing 1 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[120/164] timing 0 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort --threads 16
+[121/164] timing 1 --theta 0.5 --dist plummer --n 10000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[122/164] timing 1 --theta 0.5 --dist plummer --n 10000 --steps 6 --warmup 1 --backend omp --build morton --com level --force guided --threads 16
+[123/164] timing 4 --theta 0.5 --dist plummer --n 100000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[124/164] timing 1 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force seq --threads 16
+[125/164] timing 4 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force warp
+[126/164] timing 0 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force seq --threads 16
+[127/164] timing 1 --theta 0.5 --dist plummer --n 100000 --steps 6 --warmup 1 --backend omp --build morton --com level --force guided --threads 16
+[128/164] timing 4 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force warp --threads 16
+[129/164] timing 3 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[130/164] timing 1 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[131/164] timing 4 --theta 0.5 --dist plummer --n 10000 --steps 6 --warmup 1 --backend omp --build morton --com level --force guided --threads 16
+[132/164] error 0 --theta 0.5 --dist uniform --n 1000000 --steps 1 --validate-every 1 --samples 1000 --backend cuda --build gpu --force warp
+[133/164] error 0 --theta 0.5 --dist uniform --n 1000000 --steps 1 --validate-every 1 --samples 1000 --backend cuda --build lock --force warp --threads 16
+[134/164] error 0 --theta 0.5 --dist uniform --n 1000000 --steps 1 --validate-every 1 --samples 1000 --backend cuda --build lock --force sort --threads 16
+[135/164] timing 4 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[136/164] timing 2 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort
+[137/164] timing 0 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force warp
+[138/164] timing 1 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force warp --threads 16
+[139/164] timing 1 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend omp --build morton --com level --force guided --threads 16
+[140/164] timing 3 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force warp --threads 16
+[141/164] error 0 --theta 0.5 --dist uniform --n 1000000 --steps 1 --validate-every 1 --samples 1000 --backend cuda --build gpu --force seq
+[142/164] timing 3 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force warp
+[143/164] timing 2 --theta 0.5 --dist plummer --n 10000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[144/164] error 0 --theta 0.5 --dist uniform --n 1000000 --steps 1 --validate-every 1 --samples 1000 --backend cuda --build lock --force sort+warp --threads 16
+[145/164] timing 3 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend omp --build morton --com level --force guided --threads 16
+[146/164] timing 0 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[147/164] timing 1 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort
+[148/164] timing 2 --theta 0.5 --dist plummer --n 10000000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[149/164] timing 3 --theta 0.5 --dist plummer --n 100000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[150/164] timing 3 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[151/164] timing 3 --theta 0.5 --dist plummer --n 10000000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[152/164] timing 0 --theta 0.5 --dist plummer --n 1000000 --steps 6 --warmup 1 --backend cuda --build lock --force warp --threads 16
+[153/164] timing 1 --theta 0.5 --dist plummer --n 100000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[154/164] timing 0 --theta 0.5 --dist uniform --n 1000000 --steps 6 --warmup 1 --backend cuda --build gpu --force seq
+[155/164] timing 4 --theta 0.5 --dist plummer --n 10000 --steps 6 --warmup 1 --backend cuda --build gpu --force sort+warp
+[156/164] timing 0 --theta 0.5 --dist plummer --n 10000 --steps 6 --warmup 1 --backend cuda --build lock --force sort+warp --threads 16
+[157/164] ncu --theta 0.5 --dist plummer --n 1000000 --steps 2 --backend cuda --build gpu --force seq
+ncu did not report dram__bytes_read.sum for plummer-n1000000-gpu-seq

@@ -1,0 +1,9 @@
+[1/8] ncu --theta 0.5 --dist plummer --n 1000000 --steps 2 --backend cuda --build gpu --force seq
+[2/8] ncu --theta 0.5 --dist plummer --n 1000000 --steps 2 --backend cuda --build gpu --force sort
+[3/8] ncu --theta 0.5 --dist plummer --n 1000000 --steps 2 --backend cuda --build gpu --force warp
+[4/8] ncu --theta 0.5 --dist plummer --n 1000000 --steps 2 --backend cuda --build gpu --force sort+warp
+[5/8] ncu --theta 0.5 --dist plummer --n 10000000 --steps 2 --backend cuda --build gpu --force seq
+[6/8] ncu --theta 0.5 --dist plummer --n 10000000 --steps 2 --backend cuda --build gpu --force sort
+[7/8] ncu --theta 0.5 --dist plummer --n 10000000 --steps 2 --backend cuda --build gpu --force warp
+[8/8] ncu --theta 0.5 --dist plummer --n 10000000 --steps 2 --backend cuda --build gpu --force sort+warp
+saved 0 runs and 8 ncu profiles to results/q3-gpu-compare-rtx5080-ncu

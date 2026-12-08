@@ -1,0 +1,121 @@
+{
+  "config": {
+    "seed": 42,
+    "run_order_seed": 1,
+    "theta": 0.5,
+    "steps": 6,
+    "warmup": 1,
+    "repeats": 5,
+    "samples": 1000,
+    "switches": {
+      "distributions": [],
+      "sizes": [
+        1000000
+      ],
+      "builds": [
+        "gpu",
+        "lock"
+      ],
+      "forces": [
+        "seq",
+        "sort",
+        "warp",
+        "sort+warp"
+      ],
+      "threads": 16
+    },
+    "scaling": {
+      "distributions": [],
+      "sizes": [
+        10000,
+        100000,
+        1000000,
+        10000000
+      ],
+      "configs": [
+        {
+          "args": [
+            "--backend",
+            "cuda",
+            "--build",
+            "gpu",
+            "--force",
+            "seq"
+          ]
+        },
+        {
+          "args": [
+            "--backend",
+            "cuda",
+            "--build",
+            "gpu",
+            "--force",
+            "sort+warp"
+          ]
+        },
+        {
+          "args": [
+            "--backend",
+            "cuda",
+            "--build",
+            "lock",
+            "--force",
+            "sort+warp",
+            "--threads",
+            "16"
+          ]
+        },
+        {
+          "args": [
+            "--backend",
+            "omp",
+            "--build",
+            "morton",
+            "--com",
+            "level",
+            "--force",
+            "guided",
+            "--threads",
+            "16"
+          ],
+          "max_n": 1000000
+        }
+      ]
+    },
+    "ncu": {
+      "distributions": [
+        "plummer"
+      ],
+      "sizes": [
+        1000000,
+        10000000
+      ],
+      "forces": [
+        "seq",
+        "sort",
+        "warp",
+        "sort+warp"
+      ]
+    },
+    "environment": {
+      "OMP_PLACES": "cores",
+      "OMP_PROC_BIND": "close"
+    }
+  },
+  "started": "2026-12-08T12:23:37",
+  "binary": "./bh",
+  "git_head": "2d4516c",
+  "git_dirty": true,
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "cpu": "Intel(R) Core(TM) Ultra 7 265K",
+  "logical_cpus": 20,
+  "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+  "omp_environment": {
+    "OMP_PLACES": "cores",
+    "OMP_PROC_BIND": "close"
+  },
+  "gpu": "NVIDIA GeForce RTX 5080, 580.196.07, 16303 MiB",
+  "nvcc": "Cuda compilation tools, release 12.9, V12.9.86",
+  "ncu": "Version 2025.2.1.0 (build 35987062) (public-release)",
+  "finished": "2026-12-08T12:27:34"
+}
