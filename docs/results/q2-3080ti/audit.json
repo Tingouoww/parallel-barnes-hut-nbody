@@ -1,0 +1,19 @@
+{
+  "python": "3.12.16 (main, Nov 24 2026, 05:00:06) [GCC 14.2.0]",
+  "packages": {
+    "contourpy": "1.4.0",
+    "cycler": "0.12.1",
+    "fonttools": "4.69.1",
+    "kiwisolver": "1.5.1",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.5",
+    "packaging": "26.4",
+    "pillow": "13.0.0",
+    "pyparsing": "3.3.3",
+    "python-dateutil": "4.0.0",
+    "tzdata": "2026.6"
+  },
+  "run_count": 453,
+  "raw_step_rows": 86280,
+  "archive_sha256": "4fdcb9cd0070a26c63d671621283c481a6b8737b5d363dda72e9716ddd3dbe4f"
+}
