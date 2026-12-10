@@ -18,7 +18,7 @@ NYCU Parallel Programming (2026 Fall) 期末專題：三維重力 Barnes-Hut N �
 | 粒子依 Morton 順序重排（`--reorder`） | 完成 |
 | CPU 共用平行 prefix sum、穩定 radix sort | 完成 |
 | OpenMP：受力計算 static / dynamic / guided / costzones | 完成 |
-| Q2 負載量測、自動化實驗與繪圖 | 完成工具與本機驗證；正式硬體實驗待執行 |
+| Q2 負載量測、自動化實驗與繪圖 | 完成工具、本機驗證與 i9-10980XE 實驗；主要實驗平台待執行 |
 | CUDA：邊界框（reduction）、積分、受力計算基本版（每個 thread 一個粒子）、SoA 配置 | 完成 |
 | CUDA：混合版本（CPU 建樹與質心計算後傳到 GPU，分段計時） | 完成 |
 | CUDA：prefix sum、radix sort（自行實作，含單元測試） | 完成 |
@@ -129,6 +129,7 @@ experiments/
   q1-full.json      Q1 實驗機器設定
   q2-local.json     本機 Q2 實驗設定
   q2-full.json      正式硬體完整實驗設定（待執行）
+  q2-3080ti.json    Q2 在 nol-3080ti-E（i9-10980XE）上的實驗設定（已完成）
   com-local.json    質心計算實驗設定
   q4-local.json     Q4 本機設定（只用循序受力計算）
   q4-full.json      Q4 實驗機器設定（需要平行受力計算）
@@ -173,6 +174,8 @@ python3 scripts/analyze_q2.py --input results/q2-local --output docs/results/q2-
 比較時同時檢查完整受力時間與 λ；λ 較低不一定代表整體較快。
 
 本機已完成 609 次 Q2 實驗，原始資料、環境、圖表與結果分析見 [docs/results/q2-local/analysis.md](docs/results/q2-local/analysis.md)。
+
+實驗室 nol-3080ti-E（i9-10980XE，18 顆相同核心）上的 453 次實驗（設定 `experiments/q2-3080ti.json`，N = 10⁶）見 [docs/results/q2-3080ti/analysis.md](docs/results/q2-3080ti/analysis.md)。
 
 ### CUDA 後端（`src/cuda/`）
 
