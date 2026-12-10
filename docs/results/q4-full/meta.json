@@ -1,0 +1,62 @@
+{
+  "config": {
+    "seed": 42,
+    "run_order_seed": 1,
+    "thetas": [
+      0.3,
+      0.5,
+      0.7,
+      1.0
+    ],
+    "steps": 4,
+    "warmup": 1,
+    "repeats": 3,
+    "distributions": [
+      "uniform",
+      "plummer",
+      "collision"
+    ],
+    "sizes": [
+      10000,
+      100000,
+      1000000
+    ],
+    "samples": 1000,
+    "energy": {
+      "n": 20000,
+      "steps": 201,
+      "every": 20
+    },
+    "build": "lock",
+    "com": "level",
+    "force": "dynamic",
+    "force_args": [
+      "--force-order",
+      "morton"
+    ],
+    "threads": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "environment": {
+      "OMP_PLACES": "cores",
+      "OMP_PROC_BIND": "close"
+    }
+  },
+  "started": "2026-12-10T12:42:01",
+  "binary": "./bh",
+  "git_head": "2d4516c",
+  "git_dirty": false,
+  "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+  "cpu": "Intel(R) Core(TM) Ultra 7 265K",
+  "logical_cpus": 20,
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "omp_environment": {
+    "OMP_PLACES": "cores",
+    "OMP_PROC_BIND": "close"
+  },
+  "finished": "2026-12-10T14:14:57"
+}
