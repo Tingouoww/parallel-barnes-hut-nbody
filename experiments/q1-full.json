@@ -10,6 +10,6 @@
   "builds": ["lock", "morton", "karras", "morton+reorder"],
   "com": "level",
   "force": "seq",
-  "threads": [1, 2, 4, 8, 16],
+  "threads": [1, 2, 4, 8, 12, 16, 20],
   "environment": {"OMP_PLACES": "cores", "OMP_PROC_BIND": "close"}
 }
