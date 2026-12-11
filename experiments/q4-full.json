@@ -11,8 +11,8 @@
   "energy": {"n": 20000, "steps": 201, "every": 20},
   "build": "lock",
   "com": "level",
-  "force": "dynamic",
+  "force": "guided",
   "force_args": ["--force-order", "morton"],
-  "threads": [1, 2, 4, 8, 16],
+  "threads": [1, 2, 4, 8, 12, 16, 20],
   "environment": {"OMP_PLACES": "cores", "OMP_PROC_BIND": "close"}
 }

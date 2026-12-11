@@ -3,6 +3,7 @@ import datetime
 import json
 import os
 import platform
+import re
 import subprocess
 from pathlib import Path
 
@@ -24,6 +25,17 @@ def cpu_model():
     return platform.processor()
 
 
+def compiler(binary):
+    """The compiler that built `binary`, from the "GCC: (...) x.y.z" strings it carries
+    (`readelf -p .comment`); the system g++ may be another version (make CXX=g++-13)."""
+    try:
+        found = re.findall(rb"GCC: \([^\x00\n]*", Path(binary).read_bytes())
+    except OSError:
+        found = []
+    names = dict.fromkeys(f.decode(errors="replace") for f in found)
+    return "; ".join(names) or capture(["g++", "--version"]).split("\n")[0]
+
+
 def now():
     return datetime.datetime.now().isoformat(timespec="seconds")
 
@@ -35,7 +47,7 @@ def begin(cfg, binary, output):
     head = capture(["git", "rev-parse", "--short", "HEAD"])
     meta = dict(config=cfg, started=now(), binary=binary, git_head=head,
                 git_dirty=bool(capture(["git", "status", "--porcelain"])) if head else None,
-                compiler=capture(["g++", "--version"]).split("\n")[0], cpu=cpu_model(),
+                compiler=compiler(binary), cpu=cpu_model(),
                 logical_cpus=os.cpu_count(), platform=platform.platform(),
                 omp_environment={k: v for k, v in env.items() if k.startswith(("OMP_", "GOMP_"))})
     (output / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")

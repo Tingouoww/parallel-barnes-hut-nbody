@@ -254,7 +254,7 @@ python3 scripts/analyze_q1.py results/q1-local
 ```
 
 - **`run_q1.py`**（只用 Python 標準函式庫）：對每個分布與 N 跑一次循序後端，再跑每種建樹方法與每個執行緒數的組合；每個組合重複數次，執行順序打亂。輸出目錄必須是新的，裡面有 `steps.csv`（每個時間步一列，比 `--csv` 多一欄 `repeat`）與 `meta.json`（設定、commit、編譯器、CPU）。加上 `--dry-run` 只列出要跑的組合。
-- **設定檔**：`q1-local.json` 是 N = 10⁵ 與 10⁶、重複 3 次，本機約 30 分鐘；`q1-full.json` 是 N = 10⁴ 到 10⁶、重複 5 次並綁定核心，給實驗機器用。分布、N、執行緒數、建樹方法都直接改 JSON；`builds` 裡寫成 `名稱+選項`（例如 `morton+reorder`）會加上 `--選項`。重排的效果主要在之後的階段，`summary.csv` 的 `com_s` 可以比較 `morton` 與 `morton+reorder` 的質心計算時間。
+- **設定檔**：`q1-local.json` 是 N = 10⁵ 與 10⁶、重複 3 次，本機約 30 分鐘；`q1-full.json` 是 N = 10⁴ 到 10⁶、1 到 20 執行緒（1、2、4、8、12、16、20）、重複 5 次並綁定核心，給實驗機器用：實驗機器的 Core Ultra 7 265K 有 8 個 P 核與 12 個 E 核，12 與 20 執行緒用來看開始用到 E 核之後的變化。分布、N、執行緒數、建樹方法都直接改 JSON；`builds` 裡寫成 `名稱+選項`（例如 `morton+reorder`）會加上 `--選項`。重排的效果主要在之後的階段，`summary.csv` 的 `com_s` 可以比較 `morton` 與 `morton+reorder` 的質心計算時間。
 - **θ 設為 1000**：建樹時間與 θ 無關，而 θ 很大時受力計算只走訪包含粒子自身的節點，N = 10⁶ 時每步從約 20 秒降到不到 1 秒，整組實驗才跑得完。這組資料因此只看樹建構與質心計算兩個階段。
 - **`analyze_q1.py`**：輸出 `summary.csv`、`summary.md`（每個分布與 N 一張表）與 `build-n<N>.png`（需要 matplotlib，沒有安裝時只輸出表格）。每次執行取量測步的中位數，再取各次重複的中位數；加速比以相同分布與 N 的循序建樹為基準，`scaling` 欄則是同一種方法相對於自己 1 執行緒的倍數。
 
@@ -289,7 +289,7 @@ python3 scripts/analyze_q4.py results/q4-local
   - `error`：每個 N 跑一步並開啟驗證，取得相對於直接加總的誤差與交互作用次數。
   - `energy`：在較小的 N（設定檔的 `energy`，N 不能超過 20000）跑較多步並定期驗證，取得能量漂移，以及粒子演化後的誤差。
   - `timing`：不開驗證，跑循序後端與各執行緒數的 OpenMP 後端，每個組合重複數次。
-- **設定檔**：`force` 與 `force_args` 決定 OpenMP 後端的受力計算策略，`force_args` 會原樣接在 `bh` 的參數後面。`q4-local.json` 用循序受力計算、不掃執行緒數（`threads` 是空的），N = 10⁴ 與 10⁵，只看精確度與計算量；`q4-full.json` 是 N = 10⁴ 到 10⁶、1 到 16 執行緒，用平行受力計算的 `--force dynamic --force-order morton`。循序後端在 N = 10⁶、θ = 0.3 時每步要 1 到 2 分鐘，整組要跑幾個小時。
+- **設定檔**：`force` 與 `force_args` 決定 OpenMP 後端的受力計算策略，`force_args` 會原樣接在 `bh` 的參數後面。`q4-local.json` 用循序受力計算、不掃執行緒數（`threads` 是空的），N = 10⁴ 與 10⁵，只看精確度與計算量；`q4-full.json` 是 N = 10⁴ 到 10⁶、1 到 20 執行緒（同 Q1），用 Q2 在實驗機器上最快的 `--force guided --force-order morton`。循序後端在 N = 10⁶、θ = 0.3 時每步要 1 到 2 分鐘，整組要跑幾個小時。
 - **`analyze_q4.py`**：輸出 `accuracy.csv`、`timing.csv`、`summary.md`、`tradeoff.png`（誤差對每粒子交互作用次數，需要 matplotlib）與 `efficiency-n<N>.png`（有掃執行緒數時才有）。
   - 誤差取各次驗證的中位數，能量漂移取絕對值最大的一次。
   - 時間是每次執行取量測步的中位數，再取各次重複的中位數。
