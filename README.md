@@ -25,8 +25,9 @@ NYCU Parallel Programming (2026 Fall) 期末專題：三維重力 Barnes-Hut N �
 | CUDA：受力計算依 Morton 順序處理粒子（`--force sort`） | 完成 |
 | CUDA：受力計算的 warp 協同走訪（`--force warp`），含 CPU 參考實作 | 完成 |
 | CUDA：Morton 建樹與質心計算（`--build gpu`，全 GPU 流程） | 完成 |
-| Q1 實驗腳本（建樹方法比較） | 完成，本機試跑過；正式實驗待執行 |
-| Q4 實驗腳本（近似參數 θ） | 完成，本機試跑過精確度與計算量；平行效率待正式實驗 |
+| Q1 實驗腳本（建樹方法比較） | 完成，實驗機器結果見 [docs/results/q1-full](docs/results/q1-full/analysis.md) |
+| Q4 實驗腳本（近似參數 θ） | 完成，實驗機器結果見 [docs/results/q4-full](docs/results/q4-full/analysis.md) |
+| 質心計算實驗（每層的計算與等待） | 完成，實驗機器結果見 [docs/results/com-full](docs/results/com-full/analysis.md) |
 
 ## 編譯與執行
 
@@ -130,6 +131,7 @@ experiments/
   q2-local.json     本機 Q2 實驗設定
   q2-full.json      正式硬體完整實驗設定（待執行）
   com-local.json    質心計算實驗設定
+  com-full.json     質心計算實驗機器設定
   q4-local.json     Q4 本機設定（只用循序受力計算）
   q4-full.json      Q4 實驗機器設定（需要平行受力計算）
   q3-local.json     Q3 本機設定（需要 make CUDA=1 與 Nsight Compute）
@@ -259,7 +261,7 @@ python3 scripts/analyze_q1.py results/q1-local
 - **`OMP_WAIT_POLICY=active`**：受力計算是循序的，N = 10⁶ 時每步約 0.4 秒只有一個核心在工作。其他核心閒置後會進入省電狀態，下一步建樹時要重新喚醒、重新加速。實驗機器在 EPP 為 balance_performance 時，lock 16 執行緒的建樹時間因此從 5.3 ms 變成 10.8 ms。`q1-full.json` 讓 OpenMP 執行緒在等待時持續運作、不進入睡眠，量到的才是建樹本身的時間。
 - **`analyze_q1.py`**：輸出 `summary.csv`、`summary.md`（每個分布與 N 一張表）與 `build-n<N>.png`（需要 matplotlib，沒有安裝時只輸出表格）。每次執行取量測步的中位數，再取各次重複的中位數；加速比以相同分布與 N 的循序建樹為基準，`scaling` 欄則是同一種方法相對於自己 1 執行緒的倍數。
 
-`results/` 不進版本控制。
+`results/` 不進版本控制。實驗機器（nol-5090）以 `q1-full.json` 跑的 1305 次結果與分析見 [docs/results/q1-full/analysis.md](docs/results/q1-full/analysis.md)。
 
 ## 質心計算實驗（樹的深度與同步成本）
 
@@ -275,6 +277,7 @@ python3 scripts/analyze_com.py results/com-local
 - **計時方式**：`com_level()` 的每個執行緒在做完自己那一段節點時、以及通過該層的 barrier 之後各讀一次時間。前一段是計算時間（busy），後一段是等待時間（wait）。等待時間在各執行緒間的最小值是最後到達的執行緒付出的，也就是 barrier 本身的成本；其餘是等其他執行緒做完。只有 `com_level_profile` 指向一個 `ComLevelProfile` 時才會記錄。
 - **`analyze_com.py`**：輸出 `summary.csv`、`summary.md`、`levels-n<N>.png`（各層的計算與等待時間，預設看 8 執行緒，可在命令最後指定）與 `wait-share.png`（等待占整個階段的比例）。「其他」是整個階段扣掉各層計算與等待後剩下的時間，主要是依深度排序節點。
 - 量測時沒有受力計算把快取洗掉，所以計算時間比實際模擬中略為樂觀；等待時間不受影響。`degenerate` 分布有大量幾乎重合的粒子，樹會長到最大深度，用來當深度的極端情況。
+- **`com-full.json`**：給實驗機器用，執行緒數同 Q1（1 到 20），綁定核心並加上 `OMP_WAIT_POLICY=active`。`com_levels` 每一遍會先跑循序版本，這時其他核心閒置，理由同 Q1。結果與分析見 [docs/results/com-full/analysis.md](docs/results/com-full/analysis.md)。
 
 ## Q4 實驗（近似參數 θ）
 
@@ -290,7 +293,7 @@ python3 scripts/analyze_q4.py results/q4-local
   - `error`：每個 N 跑一步並開啟驗證，取得相對於直接加總的誤差與交互作用次數。
   - `energy`：在較小的 N（設定檔的 `energy`，N 不能超過 20000）跑較多步並定期驗證，取得能量漂移，以及粒子演化後的誤差。
   - `timing`：不開驗證，跑循序後端與各執行緒數的 OpenMP 後端，每個組合重複數次。
-- **設定檔**：`force` 與 `force_args` 決定 OpenMP 後端的受力計算策略，`force_args` 會原樣接在 `bh` 的參數後面。`q4-local.json` 用循序受力計算、不掃執行緒數（`threads` 是空的），N = 10⁴ 與 10⁵，只看精確度與計算量；`q4-full.json` 是 N = 10⁴ 到 10⁶、1 到 20 執行緒（同 Q1），用 `--force dynamic --chunk 256 --force-order morton`。Q2 在實驗機器上 N = 10⁶、16 執行緒時，它在三種分布都是最快或與 guided 並列；θ = 0.3 時 guided 比它慢約 35%，時間也較不穩定。循序後端在 N = 10⁶、θ = 0.3 時每步要 1 到 2 分鐘，整組要跑幾個小時。
+- **設定檔**：`force` 與 `force_args` 決定 OpenMP 後端的受力計算策略，`force_args` 會原樣接在 `bh` 的參數後面。`q4-local.json` 用循序受力計算、不掃執行緒數（`threads` 是空的），N = 10⁴ 與 10⁵，只看精確度與計算量；`q4-full.json` 是 N = 10⁴ 到 10⁶、1 到 20 執行緒（同 Q1），用 `--force dynamic --chunk 256 --force-order morton`。Q2 在實驗機器上 N = 10⁶、16 執行緒時，它在三種分布都是最快或與 guided 並列；θ = 0.3 時 guided 比它慢約 35%，時間也較不穩定。循序後端在 N = 10⁶、θ = 0.3 時每步要 36 到 62 秒，實驗機器上整組約 1 小時 40 分鐘，結果與分析見 [docs/results/q4-full/analysis.md](docs/results/q4-full/analysis.md)。
 - **`analyze_q4.py`**：輸出 `accuracy.csv`、`timing.csv`、`summary.md`、`tradeoff.png`（誤差對每粒子交互作用次數，需要 matplotlib）與 `efficiency-n<N>.png`（有掃執行緒數時才有）。
   - 誤差取各次驗證的中位數，能量漂移取絕對值最大的一次。
   - 時間是每次執行取量測步的中位數，再取各次重複的中位數。
@@ -323,7 +326,7 @@ python3 scripts/analyze_q3.py results/q3-local
 
 ## 初步量測
 
-機器是 Intel Core i5-14400（效能核與效率核混合、16 個邏輯處理器）上的 Docker，單精度。數字只供參考，正式結果要在實驗機器上重跑。
+機器是 Intel Core i5-14400（效能核與效率核混合、16 個邏輯處理器）上的 Docker，單精度。數字只供參考，實驗機器上的結果見 `docs/results/` 的 [q1-full](docs/results/q1-full/analysis.md)、[q4-full](docs/results/q4-full/analysis.md) 與 [com-full](docs/results/com-full/analysis.md)。
 
 建樹階段每步時間（毫秒），N = 10⁶，來自 `experiments/q1-local.json`（重複 3 次的中位數）。`morton+reorder` 的建樹時間包含重排本身：
 
@@ -371,7 +374,7 @@ python3 scripts/analyze_q3.py results/q3-local
 | 10⁶ | degenerate | 21 | 97.9 | 125.8 | 106.2 | 14.4 | 0.142 | 5.20 |
 
 - **barrier 本身很便宜**：節點很少的層每層約 0.3 到 0.5 微秒，13 到 21 層合計只有幾微秒。N = 10⁶ 時不到整個階段的 1%，樹多幾層幾乎沒有影響；N = 10⁴ 時 uniform 與 plummer 的整個階段只有 0.04 毫秒，這幾微秒才占到約 14%。
-- **等待主要是在等同一層的其他執行緒**：uniform、plummer、collision 在 N = 10⁶ 時等待占 21% 到 24%（4 執行緒時是 5% 到 7%）。各執行緒分到的節點數相同，推測是效能核與效率核速度不同造成的，還沒有用綁定核心驗證。
+- **等待主要是在等同一層的其他執行緒**：uniform、plummer、collision 在 N = 10⁶ 時等待占 21% 到 24%（4 執行緒時是 5% 到 7%）。各執行緒分到的節點數相同，推測是效能核與效率核速度不同造成的。實驗機器綁定核心後，只用 P 核時等待占 2% 到 8%，用到 E 核才升到 20% 以上，支持這個推測（見 [com-full](docs/results/com-full/analysis.md)）。
 - **計算時間本身沒有等比例縮短**：N = 10⁶ 時 1 執行緒約 36 毫秒，8 執行緒時每個執行緒仍要 9 到 10 毫秒。葉節點最多的兩三層要讀取每個粒子的質量與座標，而粒子還沒有依 Morton 順序排列，屬於隨機存取。
 - **深度真正的代價是多掃幾次節點陣列**：每一層都要走過整個節點陣列中屬於該層的節點。`degenerate` 在 N = 10⁶ 時有 15 層各約 25 萬個節點，逐層版本 8 執行緒仍比循序慢（125.8 對 97.9 毫秒）；循序版本沿著節點編號只掃一次。一般分布的節點集中在兩三層，1 執行緒時逐層版本比循序慢 7% 到 33%。
 - 16 執行緒時執行緒數等於邏輯處理器數，只要有一個執行緒被作業系統暫停，其他執行緒都得在 barrier 等它，時間很不穩定（uniform、N = 10⁵ 的中位數是 20 毫秒，8 執行緒時是 0.35 毫秒）。
@@ -409,7 +412,7 @@ python3 scripts/analyze_q3.py results/q3-local
 - plummer 與 collision 的漂移隨 θ 增加，θ = 1.0 時是 θ = 0.3 的 45 倍與 134 倍。
 - uniform 是靜止的均勻立方體，約在第 140 到 160 步塌縮到中心，漂移在那時才突然變大（θ = 0.3 時前 120 步不超過 1.3e-4）。θ = 0.3 與 0.5 的最大漂移相同，可見塌縮之後的誤差主要來自時間積分，而不是樹的近似。
 
-平行效率要在實驗機器上以 `experiments/q4-full.json` 量測。
+實驗機器上的平行效率見 [docs/results/q4-full/analysis.md](docs/results/q4-full/analysis.md)：N = 10⁶ 時 8 執行緒的效率 92% 到 101%，20 執行緒 66% 到 80%。
 
 CUDA 混合版本（RTX 3060，N = 10⁶，Plummer，θ = 0.5，單精度，每步時間的中位數，秒）。受力計算是未排序、無 warp 協同的基準版本：
 
