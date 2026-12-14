@@ -1,0 +1,1057 @@
+phase,repeat,dist,n,backend,build,com,force,threads,force_order,chunk,reorder,part,seconds
+timing,0,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: keys and sort (gpu),0.001095
+timing,0,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: gpu tree build,0.0
+timing,0,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: positions to host,0.001245
+timing,0,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: cpu tree build,0.002782
+timing,0,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: tree to device,0.001614
+timing,0,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,com: gpu centre of mass,0.0
+timing,0,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,com: cpu centre of mass,0.017167
+timing,0,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,com: masses to device,0.000482
+timing,4,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000425
+timing,4,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,4,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.000508
+timing,4,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000825
+timing,4,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.000374
+timing,4,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,4,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.00499
+timing,4,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.00011
+timing,4,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.001087
+timing,4,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,4,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.001254
+timing,4,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.001967
+timing,4,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.001749
+timing,4,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,4,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.017186
+timing,4,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000537
+timing,2,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000234
+timing,2,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,2,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,7.2e-05
+timing,2,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,6.9e-05
+timing,2,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,7.1e-05
+timing,2,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,2,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.000496
+timing,2,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,4.2e-05
+timing,3,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.010214
+timing,3,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,3,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.012453
+timing,3,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.027054
+timing,3,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.020527
+timing,3,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,3,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.176564
+timing,3,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.005456
+timing,3,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: keys and sort (gpu),0.001095
+timing,3,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: gpu tree build,0.0
+timing,3,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: positions to host,0.00125
+timing,3,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: cpu tree build,0.002724
+timing,3,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: tree to device,0.00161
+timing,3,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,com: gpu centre of mass,0.0
+timing,3,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,com: cpu centre of mass,0.017142
+timing,3,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,com: masses to device,0.000475
+timing,4,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: keys and sort (gpu),0.0
+timing,4,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: gpu tree build,0.0
+timing,4,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: positions to host,0.000935
+timing,4,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: cpu tree build,0.004522
+timing,4,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: tree to device,0.001575
+timing,4,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,com: gpu centre of mass,0.0
+timing,4,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,com: cpu centre of mass,0.046237
+timing,4,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,com: masses to device,0.00055
+timing,3,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: keys and sort (gpu),0.0
+timing,3,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: gpu tree build,0.0
+timing,3,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: positions to host,0.000951
+timing,3,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: cpu tree build,0.005178
+timing,3,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: tree to device,0.001591
+timing,3,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,com: gpu centre of mass,0.0
+timing,3,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,com: cpu centre of mass,0.046555
+timing,3,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,com: masses to device,0.00055
+timing,0,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: keys and sort (gpu),0.0
+timing,0,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: gpu tree build,0.0
+timing,0,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: positions to host,0.000945
+timing,0,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: cpu tree build,0.004217
+timing,0,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: tree to device,0.001588
+timing,0,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,0,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,com: cpu centre of mass,0.046262
+timing,0,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,com: masses to device,0.000535
+error,0,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: keys and sort (gpu),0.0
+error,0,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: gpu tree build,0.0
+error,0,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: positions to host,0.000813
+error,0,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: cpu tree build,0.032217
+error,0,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: tree to device,0.001869
+error,0,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,com: gpu centre of mass,0.0
+error,0,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,com: cpu centre of mass,0.046481
+error,0,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,com: masses to device,0.000713
+timing,1,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: keys and sort (gpu),0.0
+timing,1,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: gpu tree build,0.0
+timing,1,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: positions to host,0.000947
+timing,1,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: cpu tree build,0.004725
+timing,1,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: tree to device,0.001622
+timing,1,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,1,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,com: cpu centre of mass,0.037611
+timing,1,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,com: masses to device,0.000552
+timing,3,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.010553
+timing,3,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,3,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.01242
+timing,3,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.017128
+timing,3,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.020332
+timing,3,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,3,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.1753
+timing,3,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.00538
+timing,4,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000237
+timing,4,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,4,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,7.2e-05
+timing,4,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,6.8e-05
+timing,4,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,6.8e-05
+timing,4,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,4,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.00047
+timing,4,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,4.1e-05
+timing,0,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: keys and sort (gpu),0.001095
+timing,0,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: gpu tree build,0.0
+timing,0,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: positions to host,0.001256
+timing,0,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: cpu tree build,0.002766
+timing,0,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: tree to device,0.001647
+timing,0,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,com: gpu centre of mass,0.0
+timing,0,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,com: cpu centre of mass,0.017436
+timing,0,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,com: masses to device,0.000485
+error,0,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: keys and sort (gpu),0.0
+error,0,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: gpu tree build,0.0
+error,0,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: positions to host,0.000819
+error,0,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: cpu tree build,0.031782
+error,0,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: tree to device,0.00194
+error,0,collision,1000000,cuda,lock,seq,seq,16,original,0,0,com: gpu centre of mass,0.0
+error,0,collision,1000000,cuda,lock,seq,seq,16,original,0,0,com: cpu centre of mass,0.037391
+error,0,collision,1000000,cuda,lock,seq,seq,16,original,0,0,com: masses to device,0.000664
+timing,2,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: keys and sort (gpu),0.0
+timing,2,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: gpu tree build,0.0
+timing,2,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: positions to host,0.000948
+timing,2,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: cpu tree build,0.004942
+timing,2,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: tree to device,0.001571
+timing,2,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,2,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,com: cpu centre of mass,0.04664
+timing,2,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,com: masses to device,0.000562
+timing,1,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: keys and sort (gpu),0.001097
+timing,1,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: gpu tree build,0.0
+timing,1,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: positions to host,0.001259
+timing,1,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: cpu tree build,0.002595
+timing,1,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: tree to device,0.001604
+timing,1,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,com: gpu centre of mass,0.0
+timing,1,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,com: cpu centre of mass,0.017227
+timing,1,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,com: masses to device,0.000488
+timing,1,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.001134
+timing,1,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,1,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.001257
+timing,1,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.002344
+timing,1,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.001596
+timing,1,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,1,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.016979
+timing,1,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000457
+timing,4,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: keys and sort (gpu),0.001134
+timing,4,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: gpu tree build,0.0
+timing,4,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: positions to host,0.001247
+timing,4,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: cpu tree build,0.002375
+timing,4,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: tree to device,0.001606
+timing,4,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,com: gpu centre of mass,0.0
+timing,4,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,com: cpu centre of mass,0.017048
+timing,4,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,com: masses to device,0.00046
+error,0,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.001325
+error,0,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+error,0,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.001077
+error,0,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.027236
+error,0,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.001778
+error,0,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+error,0,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.017328
+error,0,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000597
+timing,4,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.003113
+timing,4,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,4,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.003895
+timing,4,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.005869
+timing,4,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.005895
+timing,4,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,4,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.052589
+timing,4,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.001529
+timing,2,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000424
+timing,2,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,2,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.000502
+timing,2,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000579
+timing,2,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.000372
+timing,2,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,2,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.004982
+timing,2,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000107
+timing,4,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: keys and sort (gpu),0.0
+timing,4,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: gpu tree build,0.0
+timing,4,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: positions to host,0.000939
+timing,4,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: cpu tree build,0.005102
+timing,4,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: tree to device,0.001628
+timing,4,collision,1000000,cuda,lock,seq,seq,16,original,0,0,com: gpu centre of mass,0.0
+timing,4,collision,1000000,cuda,lock,seq,seq,16,original,0,0,com: cpu centre of mass,0.03744
+timing,4,collision,1000000,cuda,lock,seq,seq,16,original,0,0,com: masses to device,0.000531
+timing,0,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: keys and sort (gpu),0.0
+timing,0,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: gpu tree build,0.0
+timing,0,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: positions to host,0.000956
+timing,0,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: cpu tree build,0.005183
+timing,0,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: tree to device,0.001608
+timing,0,collision,1000000,cuda,lock,seq,seq,16,original,0,0,com: gpu centre of mass,0.0
+timing,0,collision,1000000,cuda,lock,seq,seq,16,original,0,0,com: cpu centre of mass,0.03761
+timing,0,collision,1000000,cuda,lock,seq,seq,16,original,0,0,com: masses to device,0.000533
+timing,2,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000255
+timing,2,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,2,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.000196
+timing,2,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000231
+timing,2,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.000163
+timing,2,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,2,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.001621
+timing,2,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,4.3e-05
+timing,1,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000254
+timing,1,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,1,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.000194
+timing,1,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000149
+timing,1,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.000163
+timing,1,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,1,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.001607
+timing,1,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,4.3e-05
+timing,0,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: keys and sort (gpu),0.0
+timing,0,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: gpu tree build,0.0
+timing,0,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: positions to host,0.000942
+timing,0,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: cpu tree build,0.005107
+timing,0,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: tree to device,0.001588
+timing,0,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,0,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,com: cpu centre of mass,0.046547
+timing,0,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,com: masses to device,0.000553
+timing,0,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.001086
+timing,0,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,0,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.001242
+timing,0,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.002548
+timing,0,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.0017
+timing,0,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,0,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.017217
+timing,0,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000484
+timing,3,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.001085
+timing,3,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,3,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.001264
+timing,3,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.002861
+timing,3,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.001724
+timing,3,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,3,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.017186
+timing,3,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000452
+timing,0,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: keys and sort (gpu),0.0
+timing,0,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: gpu tree build,0.0
+timing,0,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: positions to host,0.00095
+timing,0,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: cpu tree build,0.004739
+timing,0,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: tree to device,0.00159
+timing,0,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,0,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,com: cpu centre of mass,0.037528
+timing,0,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,com: masses to device,0.000536
+error,0,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: keys and sort (gpu),0.001321
+error,0,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: gpu tree build,0.0
+error,0,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: positions to host,0.001079
+error,0,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: cpu tree build,0.026873
+error,0,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: tree to device,0.001867
+error,0,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,com: gpu centre of mass,0.0
+error,0,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,com: cpu centre of mass,0.017561
+error,0,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,com: masses to device,0.000638
+timing,3,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: keys and sort (gpu),0.0
+timing,3,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: gpu tree build,0.0
+timing,3,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: positions to host,0.000937
+timing,3,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: cpu tree build,0.004402
+timing,3,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: tree to device,0.001584
+timing,3,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,3,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,com: cpu centre of mass,0.046214
+timing,3,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,com: masses to device,0.000546
+timing,4,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: keys and sort (gpu),0.001096
+timing,4,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: gpu tree build,0.0
+timing,4,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: positions to host,0.001276
+timing,4,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: cpu tree build,0.002719
+timing,4,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: tree to device,0.001719
+timing,4,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,com: gpu centre of mass,0.0
+timing,4,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,com: cpu centre of mass,0.017207
+timing,4,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,com: masses to device,0.00048
+timing,3,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: keys and sort (gpu),0.0
+timing,3,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: gpu tree build,0.0
+timing,3,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: positions to host,0.000946
+timing,3,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: cpu tree build,0.00519
+timing,3,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: tree to device,0.001625
+timing,3,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,3,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,com: cpu centre of mass,0.038541
+timing,3,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,com: masses to device,0.000552
+timing,0,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000234
+timing,0,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,0,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,7e-05
+timing,0,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000207
+timing,0,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,7.9e-05
+timing,0,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,0,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.000493
+timing,0,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,4.2e-05
+timing,1,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: keys and sort (gpu),0.001099
+timing,1,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: gpu tree build,0.0
+timing,1,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: positions to host,0.001274
+timing,1,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: cpu tree build,0.002707
+timing,1,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: tree to device,0.001647
+timing,1,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,com: gpu centre of mass,0.0
+timing,1,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,com: cpu centre of mass,0.017279
+timing,1,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,com: masses to device,0.000465
+timing,1,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.003251
+timing,1,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,1,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.003931
+timing,1,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.007763
+timing,1,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.00592
+timing,1,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,1,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.052139
+timing,1,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.001509
+timing,0,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000424
+timing,0,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,0,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.000498
+timing,0,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000575
+timing,0,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.000371
+timing,0,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,0,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.004972
+timing,0,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000106
+error,0,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: keys and sort (gpu),0.0
+error,0,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: gpu tree build,0.0
+error,0,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: positions to host,0.000807
+error,0,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: cpu tree build,0.031062
+error,0,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: tree to device,0.001897
+error,0,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,com: gpu centre of mass,0.0
+error,0,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,com: cpu centre of mass,0.037743
+error,0,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,com: masses to device,0.000653
+error,0,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: keys and sort (gpu),0.0
+error,0,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: gpu tree build,0.0
+error,0,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: positions to host,0.000825
+error,0,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: cpu tree build,0.033143
+error,0,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: tree to device,0.001894
+error,0,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,com: gpu centre of mass,0.0
+error,0,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,com: cpu centre of mass,0.046448
+error,0,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,com: masses to device,0.000706
+timing,2,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: keys and sort (gpu),0.001132
+timing,2,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: gpu tree build,0.0
+timing,2,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: positions to host,0.001264
+timing,2,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: cpu tree build,0.002129
+timing,2,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: tree to device,0.001601
+timing,2,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,com: gpu centre of mass,0.0
+timing,2,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,com: cpu centre of mass,0.016991
+timing,2,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,com: masses to device,0.000496
+timing,2,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.00025
+timing,2,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,2,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.000198
+timing,2,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000269
+timing,2,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.000165
+timing,2,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,2,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.001652
+timing,2,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,4.3e-05
+error,0,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: keys and sort (gpu),0.001338
+error,0,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: gpu tree build,0.0
+error,0,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: positions to host,0.001281
+error,0,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: cpu tree build,0.023936
+error,0,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: tree to device,0.001881
+error,0,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,com: gpu centre of mass,0.0
+error,0,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,com: cpu centre of mass,0.017303
+error,0,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,com: masses to device,0.000641
+timing,2,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.00325
+timing,2,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,2,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.003924
+timing,2,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.007417
+timing,2,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.005868
+timing,2,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,2,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.052385
+timing,2,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.001516
+timing,1,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.001084
+timing,1,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,1,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.00127
+timing,1,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.002735
+timing,1,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.001611
+timing,1,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,1,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.017148
+timing,1,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000473
+timing,2,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.003118
+timing,2,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,2,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.003911
+timing,2,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.007728
+timing,2,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.005883
+timing,2,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,2,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.052793
+timing,2,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.001513
+timing,0,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.01021
+timing,0,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,0,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.012535
+timing,0,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.028409
+timing,0,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.020563
+timing,0,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,0,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.175092
+timing,0,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.005439
+timing,2,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000237
+timing,2,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,2,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,7.2e-05
+timing,2,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000216
+timing,2,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,8e-05
+timing,2,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,2,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.000473
+timing,2,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,4.1e-05
+error,0,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.001323
+error,0,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+error,0,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.001076
+error,0,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.02753
+error,0,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.001799
+error,0,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+error,0,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.017534
+error,0,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000666
+timing,3,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: keys and sort (gpu),0.0
+timing,3,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: gpu tree build,0.0
+timing,3,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: positions to host,0.000963
+timing,3,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: cpu tree build,0.00451
+timing,3,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: tree to device,0.00159
+timing,3,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,com: gpu centre of mass,0.0
+timing,3,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,com: cpu centre of mass,0.046255
+timing,3,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,com: masses to device,0.000538
+timing,4,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000236
+timing,4,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,4,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,3.9e-05
+timing,4,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,7.3e-05
+timing,4,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,4.5e-05
+timing,4,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,4,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.000159
+timing,4,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,2.4e-05
+timing,1,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.010216
+timing,1,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,1,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.012481
+timing,1,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.028912
+timing,1,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.020462
+timing,1,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,1,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.1773
+timing,1,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.005439
+timing,1,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000439
+timing,1,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,1,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.000509
+timing,1,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000687
+timing,1,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.000374
+timing,1,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,1,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.004881
+timing,1,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000105
+timing,1,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.001083
+timing,1,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,1,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.001259
+timing,1,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.002521
+timing,1,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.001604
+timing,1,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,1,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.017191
+timing,1,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000472
+timing,3,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.00025
+timing,3,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,3,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.000199
+timing,3,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000198
+timing,3,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.000165
+timing,3,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,3,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.001675
+timing,3,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,4.3e-05
+timing,4,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000248
+timing,4,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,4,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.000205
+timing,4,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.00027
+timing,4,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.000162
+timing,4,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,4,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.001663
+timing,4,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,5.3e-05
+timing,4,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: keys and sort (gpu),0.0
+timing,4,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: gpu tree build,0.0
+timing,4,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: positions to host,0.000946
+timing,4,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: cpu tree build,0.005136
+timing,4,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: tree to device,0.001592
+timing,4,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,com: gpu centre of mass,0.0
+timing,4,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,com: cpu centre of mass,0.046969
+timing,4,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,com: masses to device,0.000556
+timing,4,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: keys and sort (gpu),0.0
+timing,4,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: gpu tree build,0.0
+timing,4,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: positions to host,0.000946
+timing,4,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: cpu tree build,0.005087
+timing,4,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: tree to device,0.001608
+timing,4,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,4,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,com: cpu centre of mass,0.037711
+timing,4,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,com: masses to device,0.000541
+timing,2,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000238
+timing,2,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,2,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,3.9e-05
+timing,2,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,8.2e-05
+timing,2,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,4.4e-05
+timing,2,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,2,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.000158
+timing,2,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,2.4e-05
+timing,0,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.00024
+timing,0,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,0,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,7.1e-05
+timing,0,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,6.6e-05
+timing,0,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,6.8e-05
+timing,0,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,0,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.000483
+timing,0,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,4.1e-05
+timing,0,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000249
+timing,0,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,0,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.000199
+timing,0,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000195
+timing,0,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.000162
+timing,0,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,0,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.001667
+timing,0,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,5.3e-05
+timing,4,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.00325
+timing,4,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,4,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.003957
+timing,4,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.00748
+timing,4,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.005918
+timing,4,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,4,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.05233
+timing,4,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.001526
+timing,2,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: keys and sort (gpu),0.0
+timing,2,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: gpu tree build,0.0
+timing,2,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: positions to host,0.000943
+timing,2,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: cpu tree build,0.005152
+timing,2,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: tree to device,0.001602
+timing,2,collision,1000000,cuda,lock,seq,seq,16,original,0,0,com: gpu centre of mass,0.0
+timing,2,collision,1000000,cuda,lock,seq,seq,16,original,0,0,com: cpu centre of mass,0.037661
+timing,2,collision,1000000,cuda,lock,seq,seq,16,original,0,0,com: masses to device,0.000534
+timing,3,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: keys and sort (gpu),0.001133
+timing,3,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: gpu tree build,0.0
+timing,3,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: positions to host,0.001253
+timing,3,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: cpu tree build,0.002325
+timing,3,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: tree to device,0.001601
+timing,3,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,com: gpu centre of mass,0.0
+timing,3,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,com: cpu centre of mass,0.016793
+timing,3,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,com: masses to device,0.000472
+timing,1,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: keys and sort (gpu),0.0
+timing,1,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: gpu tree build,0.0
+timing,1,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: positions to host,0.000937
+timing,1,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: cpu tree build,0.004518
+timing,1,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: tree to device,0.001591
+timing,1,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,com: gpu centre of mass,0.0
+timing,1,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,com: cpu centre of mass,0.046094
+timing,1,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,com: masses to device,0.000544
+timing,1,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: keys and sort (gpu),0.0
+timing,1,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: gpu tree build,0.0
+timing,1,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: positions to host,0.000941
+timing,1,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: cpu tree build,0.004597
+timing,1,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: tree to device,0.001573
+timing,1,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,1,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,com: cpu centre of mass,0.046183
+timing,1,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,com: masses to device,0.000547
+timing,0,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000237
+timing,0,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,0,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,3.9e-05
+timing,0,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,8e-05
+timing,0,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,4.6e-05
+timing,0,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,0,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.000159
+timing,0,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,2.4e-05
+timing,3,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.001082
+timing,3,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,3,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.001252
+timing,3,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.002554
+timing,3,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.001598
+timing,3,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,3,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.017029
+timing,3,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000538
+timing,3,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: keys and sort (gpu),0.0
+timing,3,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: gpu tree build,0.0
+timing,3,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: positions to host,0.000944
+timing,3,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: cpu tree build,0.005261
+timing,3,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: tree to device,0.001602
+timing,3,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,3,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,com: cpu centre of mass,0.04642
+timing,3,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,com: masses to device,0.000567
+timing,2,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: keys and sort (gpu),0.0
+timing,2,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: gpu tree build,0.0
+timing,2,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: positions to host,0.000942
+timing,2,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: cpu tree build,0.005296
+timing,2,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: tree to device,0.001581
+timing,2,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,com: gpu centre of mass,0.0
+timing,2,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,com: cpu centre of mass,0.046563
+timing,2,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,com: masses to device,0.000547
+timing,1,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: keys and sort (gpu),0.0
+timing,1,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: gpu tree build,0.0
+timing,1,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: positions to host,0.000952
+timing,1,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: cpu tree build,0.005292
+timing,1,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: tree to device,0.001592
+timing,1,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,1,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,com: cpu centre of mass,0.046658
+timing,1,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,com: masses to device,0.000551
+timing,0,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.001131
+timing,0,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,0,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.001256
+timing,0,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.002141
+timing,0,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.001596
+timing,0,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,0,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.016767
+timing,0,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000456
+timing,2,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000231
+timing,2,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,2,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,3.8e-05
+timing,2,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,9.9e-05
+timing,2,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,4.3e-05
+timing,2,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,2,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.000166
+timing,2,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,2.5e-05
+timing,0,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.001084
+timing,0,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,0,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.001258
+timing,0,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.002745
+timing,0,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.001598
+timing,0,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,0,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.017225
+timing,0,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.00054
+timing,4,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.001085
+timing,4,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,4,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.001257
+timing,4,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.002709
+timing,4,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.001613
+timing,4,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,4,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.017017
+timing,4,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000499
+timing,2,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.001082
+timing,2,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,2,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.00126
+timing,2,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.002715
+timing,2,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.001605
+timing,2,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,2,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.01721
+timing,2,collision,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000489
+timing,1,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.010547
+timing,1,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,1,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.012505
+timing,1,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.017129
+timing,1,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.020267
+timing,1,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,1,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.175349
+timing,1,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.005389
+timing,4,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: keys and sort (gpu),0.0
+timing,4,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: gpu tree build,0.0
+timing,4,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: positions to host,0.000947
+timing,4,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: cpu tree build,0.004369
+timing,4,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: tree to device,0.00159
+timing,4,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,4,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,com: cpu centre of mass,0.046216
+timing,4,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,com: masses to device,0.000547
+timing,1,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: keys and sort (gpu),0.001134
+timing,1,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: gpu tree build,0.0
+timing,1,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: positions to host,0.001262
+timing,1,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: cpu tree build,0.002329
+timing,1,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: tree to device,0.001632
+timing,1,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,com: gpu centre of mass,0.0
+timing,1,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,com: cpu centre of mass,0.017042
+timing,1,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,com: masses to device,0.000458
+timing,1,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.003114
+timing,1,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,1,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.00392
+timing,1,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.008303
+timing,1,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.005939
+timing,1,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,1,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.052703
+timing,1,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.001521
+timing,3,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000425
+timing,3,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,3,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.000501
+timing,3,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000761
+timing,3,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.000371
+timing,3,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,3,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.004983
+timing,3,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000107
+timing,3,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000237
+timing,3,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,3,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,3.9e-05
+timing,3,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,7.4e-05
+timing,3,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,4.6e-05
+timing,3,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,3,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.000157
+timing,3,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,2.4e-05
+timing,1,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: keys and sort (gpu),0.0
+timing,1,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: gpu tree build,0.0
+timing,1,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: positions to host,0.000961
+timing,1,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: cpu tree build,0.004794
+timing,1,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: tree to device,0.001603
+timing,1,collision,1000000,cuda,lock,seq,seq,16,original,0,0,com: gpu centre of mass,0.0
+timing,1,collision,1000000,cuda,lock,seq,seq,16,original,0,0,com: cpu centre of mass,0.037652
+timing,1,collision,1000000,cuda,lock,seq,seq,16,original,0,0,com: masses to device,0.000553
+timing,3,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000234
+timing,3,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,3,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,7.1e-05
+timing,3,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000357
+timing,3,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,7.1e-05
+timing,3,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,3,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.000498
+timing,3,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,4.2e-05
+timing,2,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: keys and sort (gpu),0.0
+timing,2,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: gpu tree build,0.0
+timing,2,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: positions to host,0.000938
+timing,2,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: cpu tree build,0.005274
+timing,2,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,build: tree to device,0.001605
+timing,2,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,2,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,com: cpu centre of mass,0.038084
+timing,2,collision,1000000,cuda,lock,seq,warp,16,morton,0,0,com: masses to device,0.000541
+timing,2,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.001134
+timing,2,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,2,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.001262
+timing,2,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.00219
+timing,2,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.001619
+timing,2,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,2,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.017021
+timing,2,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000466
+timing,1,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.00025
+timing,1,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,1,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.000189
+timing,1,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000255
+timing,1,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.000162
+timing,1,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,1,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.001678
+timing,1,plummer,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,4.2e-05
+timing,0,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.003249
+timing,0,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,0,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.00393
+timing,0,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.005184
+timing,0,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.005846
+timing,0,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,0,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.052441
+timing,0,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.001534
+timing,2,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.001084
+timing,2,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,2,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.00126
+timing,2,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.001964
+timing,2,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.00159
+timing,2,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,2,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.017209
+timing,2,plummer,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000452
+timing,4,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.001134
+timing,4,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,4,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.001258
+timing,4,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.002151
+timing,4,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.001608
+timing,4,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,4,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.017005
+timing,4,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000508
+timing,1,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000232
+timing,1,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,1,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,3.9e-05
+timing,1,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000118
+timing,1,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,4.4e-05
+timing,1,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,1,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.000165
+timing,1,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,2.5e-05
+timing,0,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000438
+timing,0,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,0,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.000512
+timing,0,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000649
+timing,0,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.000375
+timing,0,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,0,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.004955
+timing,0,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000106
+timing,3,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.001131
+timing,3,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,3,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.001259
+timing,3,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.002343
+timing,3,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.001594
+timing,3,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,3,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.016979
+timing,3,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000468
+timing,4,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000254
+timing,4,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,4,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.000195
+timing,4,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000238
+timing,4,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.000163
+timing,4,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,4,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.001627
+timing,4,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,4.3e-05
+error,0,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: keys and sort (gpu),0.001376
+error,0,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: gpu tree build,0.0
+error,0,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: positions to host,0.001089
+error,0,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: cpu tree build,0.02595
+error,0,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: tree to device,0.001783
+error,0,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,com: gpu centre of mass,0.0
+error,0,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,com: cpu centre of mass,0.016963
+error,0,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,com: masses to device,0.000599
+timing,2,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: keys and sort (gpu),0.001096
+timing,2,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: gpu tree build,0.0
+timing,2,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: positions to host,0.001265
+timing,2,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: cpu tree build,0.002768
+timing,2,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: tree to device,0.001595
+timing,2,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,com: gpu centre of mass,0.0
+timing,2,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,com: cpu centre of mass,0.017029
+timing,2,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,com: masses to device,0.000471
+timing,4,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000439
+timing,4,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,4,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.000505
+timing,4,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000733
+timing,4,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.000377
+timing,4,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,4,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.004937
+timing,4,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000109
+timing,3,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000438
+timing,3,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,3,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.000509
+timing,3,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000704
+timing,3,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.000372
+timing,3,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,3,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.004922
+timing,3,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000105
+error,0,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: keys and sort (gpu),0.0
+error,0,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: gpu tree build,0.0
+error,0,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: positions to host,0.000822
+error,0,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: cpu tree build,0.031634
+error,0,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: tree to device,0.001869
+error,0,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,com: gpu centre of mass,0.0
+error,0,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,com: cpu centre of mass,0.046281
+error,0,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,com: masses to device,0.000697
+timing,4,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: keys and sort (gpu),0.001096
+timing,4,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: gpu tree build,0.0
+timing,4,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: positions to host,0.00126
+timing,4,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: cpu tree build,0.002749
+timing,4,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,build: tree to device,0.001654
+timing,4,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,com: gpu centre of mass,0.0
+timing,4,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,com: cpu centre of mass,0.017202
+timing,4,collision,1000000,cuda,lock,seq,sort,16,morton,0,0,com: masses to device,0.000447
+timing,1,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: keys and sort (gpu),0.0
+timing,1,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: gpu tree build,0.0
+timing,1,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: positions to host,0.00095
+timing,1,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: cpu tree build,0.005192
+timing,1,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: tree to device,0.001569
+timing,1,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,com: gpu centre of mass,0.0
+timing,1,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,com: cpu centre of mass,0.046643
+timing,1,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,com: masses to device,0.000561
+timing,0,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: keys and sort (gpu),0.001133
+timing,0,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: gpu tree build,0.0
+timing,0,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: positions to host,0.001263
+timing,0,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: cpu tree build,0.002356
+timing,0,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,build: tree to device,0.001626
+timing,0,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,com: gpu centre of mass,0.0
+timing,0,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,com: cpu centre of mass,0.016733
+timing,0,uniform,1000000,cuda,lock,seq,sort,16,morton,0,0,com: masses to device,0.000497
+timing,2,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000438
+timing,2,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,2,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.000521
+timing,2,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000655
+timing,2,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.000374
+timing,2,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,2,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.004902
+timing,2,uniform,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000106
+timing,0,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.010549
+timing,0,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,0,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.012486
+timing,0,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.023213
+timing,0,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.020286
+timing,0,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,0,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.175742
+timing,0,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.00539
+timing,3,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000232
+timing,3,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,3,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,3.9e-05
+timing,3,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,3.6e-05
+timing,3,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,3.5e-05
+timing,3,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,3,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.000172
+timing,3,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,2.5e-05
+timing,3,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: keys and sort (gpu),0.0
+timing,3,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: gpu tree build,0.0
+timing,3,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: positions to host,0.000935
+timing,3,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: cpu tree build,0.004725
+timing,3,collision,1000000,cuda,lock,seq,seq,16,original,0,0,build: tree to device,0.001613
+timing,3,collision,1000000,cuda,lock,seq,seq,16,original,0,0,com: gpu centre of mass,0.0
+timing,3,collision,1000000,cuda,lock,seq,seq,16,original,0,0,com: cpu centre of mass,0.037646
+timing,3,collision,1000000,cuda,lock,seq,seq,16,original,0,0,com: masses to device,0.000538
+timing,4,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.010224
+timing,4,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,4,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.012535
+timing,4,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.028073
+timing,4,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.02066
+timing,4,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,4,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.17642
+timing,4,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.005449
+timing,4,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.010555
+timing,4,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,4,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.012506
+timing,4,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.025313
+timing,4,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.020263
+timing,4,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,4,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.173678
+timing,4,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.005361
+timing,3,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: keys and sort (gpu),0.001097
+timing,3,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: gpu tree build,0.0
+timing,3,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: positions to host,0.001256
+timing,3,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: cpu tree build,0.002538
+timing,3,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: tree to device,0.001633
+timing,3,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,com: gpu centre of mass,0.0
+timing,3,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,com: cpu centre of mass,0.017199
+timing,3,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,com: masses to device,0.000488
+error,0,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: keys and sort (gpu),0.0
+error,0,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: gpu tree build,0.0
+error,0,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: positions to host,0.000942
+error,0,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: cpu tree build,0.028171
+error,0,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: tree to device,0.00205
+error,0,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,com: gpu centre of mass,0.0
+error,0,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,com: cpu centre of mass,0.047255
+error,0,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,com: masses to device,0.000706
+timing,3,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000255
+timing,3,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,3,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.000207
+timing,3,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000232
+timing,3,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.000164
+timing,3,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,3,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.001632
+timing,3,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,4.4e-05
+timing,4,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000233
+timing,4,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,4,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,7.3e-05
+timing,4,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.001836
+timing,4,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,7.5e-05
+timing,4,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,4,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.000504
+timing,4,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,4.2e-05
+timing,2,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.010553
+timing,2,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,2,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.012902
+timing,2,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.022717
+timing,2,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.021461
+timing,2,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,2,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.17605
+timing,2,uniform,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.005596
+timing,1,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000235
+timing,1,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,1,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,7.2e-05
+timing,1,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,8.9e-05
+timing,1,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,6.9e-05
+timing,1,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,1,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.00049
+timing,1,plummer,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,4.2e-05
+timing,1,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000239
+timing,1,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,1,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,7e-05
+timing,1,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000247
+timing,1,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,8.9e-05
+timing,1,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,1,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.00048
+timing,1,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,4.1e-05
+timing,3,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.003116
+timing,3,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,3,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.003972
+timing,3,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.006064
+timing,3,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.006018
+timing,3,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,3,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.052664
+timing,3,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.001518
+timing,4,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: keys and sort (gpu),0.0
+timing,4,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: gpu tree build,0.0
+timing,4,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: positions to host,0.000933
+timing,4,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: cpu tree build,0.005295
+timing,4,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,build: tree to device,0.001619
+timing,4,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,4,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,com: cpu centre of mass,0.046736
+timing,4,plummer,1000000,cuda,lock,seq,warp,16,morton,0,0,com: masses to device,0.000562
+error,0,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.001372
+error,0,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+error,0,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.001274
+error,0,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.02536
+error,0,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.001936
+error,0,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+error,0,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.016979
+error,0,uniform,1000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000643
+timing,2,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: keys and sort (gpu),0.0
+timing,2,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: gpu tree build,0.0
+timing,2,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: positions to host,0.000954
+timing,2,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: cpu tree build,0.004526
+timing,2,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,build: tree to device,0.001626
+timing,2,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,2,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,com: cpu centre of mass,0.04799
+timing,2,uniform,1000000,cuda,lock,seq,warp,16,morton,0,0,com: masses to device,0.000547
+timing,0,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: keys and sort (gpu),0.0
+timing,0,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: gpu tree build,0.0
+timing,0,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: positions to host,0.000946
+timing,0,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: cpu tree build,0.00442
+timing,0,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: tree to device,0.00163
+timing,0,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,com: gpu centre of mass,0.0
+timing,0,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,com: cpu centre of mass,0.0463
+timing,0,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,com: masses to device,0.000544
+timing,0,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000254
+timing,0,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,0,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.000195
+timing,0,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000213
+timing,0,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.000162
+timing,0,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,0,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.00164
+timing,0,uniform,100000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,4.4e-05
+timing,3,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.003251
+timing,3,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,3,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.003937
+timing,3,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.007371
+timing,3,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.005907
+timing,3,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,3,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.052199
+timing,3,uniform,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.001555
+timing,1,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000236
+timing,1,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,1,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,3.8e-05
+timing,1,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,8.2e-05
+timing,1,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,4.5e-05
+timing,1,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,1,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.000166
+timing,1,uniform,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,2.4e-05
+timing,2,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.010216
+timing,2,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,2,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.012571
+timing,2,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.028164
+timing,2,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.020884
+timing,2,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,2,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.176605
+timing,2,plummer,10000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.005477
+timing,2,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: keys and sort (gpu),0.0
+timing,2,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: gpu tree build,0.0
+timing,2,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: positions to host,0.000941
+timing,2,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: cpu tree build,0.004366
+timing,2,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,build: tree to device,0.001616
+timing,2,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,com: gpu centre of mass,0.0
+timing,2,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,com: cpu centre of mass,0.046207
+timing,2,uniform,1000000,cuda,lock,seq,seq,16,original,0,0,com: masses to device,0.000545
+timing,1,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000425
+timing,1,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,1,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.000496
+timing,1,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000752
+timing,1,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.000375
+timing,1,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,1,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.004968
+timing,1,plummer,300000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.000105
+timing,3,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000238
+timing,3,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,3,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,7e-05
+timing,3,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.00014
+timing,3,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,7.9e-05
+timing,3,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,3,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.000485
+timing,3,uniform,30000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,4.1e-05
+timing,4,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000232
+timing,4,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,4,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,3.9e-05
+timing,4,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.000114
+timing,4,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,4.4e-05
+timing,4,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,4,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.000166
+timing,4,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,2.5e-05
+timing,0,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.000233
+timing,0,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,0,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,3.7e-05
+timing,0,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,5.4e-05
+timing,0,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,3.9e-05
+timing,0,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,0,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.000167
+timing,0,plummer,10000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,2.5e-05
+timing,2,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: keys and sort (gpu),0.001097
+timing,2,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: gpu tree build,0.0
+timing,2,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: positions to host,0.00126
+timing,2,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: cpu tree build,0.001988
+timing,2,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,build: tree to device,0.001627
+timing,2,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,com: gpu centre of mass,0.0
+timing,2,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,com: cpu centre of mass,0.017195
+timing,2,plummer,1000000,cuda,lock,seq,sort,16,morton,0,0,com: masses to device,0.000492
+timing,0,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: keys and sort (gpu),0.0
+timing,0,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: gpu tree build,0.0
+timing,0,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: positions to host,0.000936
+timing,0,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: cpu tree build,0.005333
+timing,0,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,build: tree to device,0.001601
+timing,0,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,com: gpu centre of mass,0.0
+timing,0,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,com: cpu centre of mass,0.046574
+timing,0,plummer,1000000,cuda,lock,seq,seq,16,original,0,0,com: masses to device,0.000548
+timing,0,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: keys and sort (gpu),0.003111
+timing,0,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: gpu tree build,0.0
+timing,0,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: positions to host,0.003975
+timing,0,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: cpu tree build,0.006076
+timing,0,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,build: tree to device,0.00589
+timing,0,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: gpu centre of mass,0.0
+timing,0,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: cpu centre of mass,0.052299
+timing,0,plummer,3000000,cuda,lock,seq,sort+warp,16,morton,0,0,com: masses to device,0.001486
