@@ -1,0 +1,72 @@
+{
+  "config": {
+    "seed": 42,
+    "run_order_seed": 1,
+    "theta": 0.5,
+    "steps": 6,
+    "warmup": 1,
+    "repeats": 5,
+    "samples": 1000,
+    "switches": {
+      "distributions": [],
+      "sizes": [],
+      "builds": [],
+      "forces": [],
+      "threads": 16
+    },
+    "scaling": {
+      "distributions": [
+        "uniform",
+        "plummer"
+      ],
+      "sizes": [
+        10000,
+        30000,
+        100000,
+        300000,
+        1000000,
+        3000000,
+        10000000
+      ],
+      "configs": [
+        {
+          "args": [
+            "--backend",
+            "omp",
+            "--build",
+            "morton",
+            "--com",
+            "level",
+            "--force",
+            "guided",
+            "--threads",
+            "16"
+          ],
+          "max_n": 3000000
+        }
+      ]
+    },
+    "environment": {
+      "OMP_PLACES": "cores",
+      "OMP_PROC_BIND": "close",
+      "OMP_WAIT_POLICY": "active"
+    }
+  },
+  "started": "2026-12-15T10:07:27",
+  "binary": "./bh",
+  "git_head": "d1c34c8",
+  "git_dirty": true,
+  "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0",
+  "cpu": "Intel(R) Core(TM) Ultra 7 265K",
+  "logical_cpus": 20,
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "omp_environment": {
+    "OMP_PLACES": "cores",
+    "OMP_PROC_BIND": "close",
+    "OMP_WAIT_POLICY": "active"
+  },
+  "gpu": "NVIDIA GeForce RTX 5090, 580.196.07, 32607 MiB",
+  "nvcc": "Cuda compilation tools, release 12.9, V12.9.86",
+  "ncu": null,
+  "finished": "2026-12-15T10:09:40"
+}

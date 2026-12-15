@@ -137,6 +137,8 @@ experiments/
   q3-local.json     Q3 本機設定（需要 make CUDA=1 與 Nsight Compute）
   q3-full.json      Q3 實驗機器設定
   q3-hybrid-active.json  Q3 混合版本加上 OMP_WAIT_POLICY=active 的對照（實驗機器）
+  q3-cpu-active.json     Q3 CPU 16 執行緒基準加上 OMP_WAIT_POLICY=active（實驗機器）
+  q3-cpu-default.json    同上，預設等待策略的對照（實驗機器）
 ```
 
 每個時間步依序呼叫後端的五個階段，驅動器分別計時：
@@ -316,7 +318,7 @@ python3 scripts/analyze_q3.py results/q3-local
   - `timing`：不開驗證，跑開關比較（`switches`：`--build` × `--force`）與 N 掃描（`scaling`：設定檔列出的 GPU 與 CPU 設定）的所有組合，相同組合只跑一次，每個重複數次。
   - `ncu`：以 Nsight Compute 量第 2 步的受力計算 kernel（分支效率、每個 warp 指令的平均執行緒數及其中 predicate 為真的部分、occupancy、DRAM 與快取流量），結果在 `ncu.csv`，報告在 `ncu/*.ncu-rep`，可以用 `ncu-ui` 開啟。
   - 混合版本的分段時間（位置傳回、CPU 建樹、樹傳到 GPU 等）只印在驅動器的輸出，另存在 `parts.csv`（每一列帶有 `phase`，分析只用 `timing`）。`meta.json` 另外記錄 GPU、驅動、nvcc 與 ncu 的版本。
-- **設定檔**：`scaling.configs` 的每一項是一組 `bh` 參數，`max_n` 限制它跑到多大的 N。CPU 基準是本實驗採用的 16 執行緒基準 `--backend omp --build morton --com level --force guided --threads 16`。分析以完整設定（含 `--chunk`、`--force-order`、`--reorder`）區分各組，標籤會標出與預設不同的設定，兩組設定的標籤相同時分析會停下並報錯。`q3-local.json` 是 N = 10⁴ 到 10⁷、重複 3 次，循序後端只跑到 10⁵，共 180 次執行與 24 個 Nsight profile，本機約 24 分鐘；`q3-full.json` 是 N = 10⁴ 到 10⁷ 每半個數量級一點、重複 5 次並綁定核心，給實驗機器用。實驗機器（nol-5090）的完整結果見 [docs/results/q3-full-rtx5090](docs/results/q3-full-rtx5090/README.md)；混合版本加上 `OMP_WAIT_POLICY=active` 的對照見 [docs/results/q3-hybrid-active-rtx5090](docs/results/q3-hybrid-active-rtx5090/README.md)。
+- **設定檔**：`scaling.configs` 的每一項是一組 `bh` 參數，`max_n` 限制它跑到多大的 N。CPU 基準是本實驗採用的 16 執行緒基準 `--backend omp --build morton --com level --force guided --threads 16`。分析以完整設定（含 `--chunk`、`--force-order`、`--reorder`）區分各組，標籤會標出與預設不同的設定，兩組設定的標籤相同時分析會停下並報錯。`q3-local.json` 是 N = 10⁴ 到 10⁷、重複 3 次，循序後端只跑到 10⁵，共 180 次執行與 24 個 Nsight profile，本機約 24 分鐘；`q3-full.json` 是 N = 10⁴ 到 10⁷ 每半個數量級一點、重複 5 次並綁定核心，給實驗機器用。實驗機器（nol-5090）的完整結果見 [docs/results/q3-full-rtx5090](docs/results/q3-full-rtx5090/README.md)；混合版本加上 `OMP_WAIT_POLICY=active` 的對照見 [docs/results/q3-hybrid-active-rtx5090](docs/results/q3-hybrid-active-rtx5090/README.md)。CPU 16 執行緒基準加上 `OMP_WAIT_POLICY=active` 的對照見 [docs/results/q3-cpu-active-rtx5090](docs/results/q3-cpu-active-rtx5090/README.md)。
 - **`analyze_q3.py`**：輸出 `switches.csv`、`scaling.csv`、`ncu-summary.csv`、`summary.md`，以及（需要 matplotlib）`switches.png`、`scaling.png`、`ncu.png`。
   - 時間是每次執行取量測步的中位數，再取各次重複的中位數。
   - 開關的加速比以同一流程（`--build`）的 `--force seq` 為基準；N 掃描的加速比以各 CPU 設定為基準。
