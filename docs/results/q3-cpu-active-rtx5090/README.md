@@ -35,7 +35,7 @@
 
 - **對照組重現了 `q3-full`**：12 組中 10 組差距在 ±3% 以內，uniform N = 3×10⁵ 差 +9%、10⁴ 差 +6%（這兩組的預設執行本身不穩定，見下節）。所以和 `q3-full` 的差異來自 `OMP_WAIT_POLICY`，不是不同天執行。
 - **加上 active 後整步快 8% 到 20%**（N ≥ 3×10⁴），例外是 plummer N = 3×10⁵ 前後都是約 135 毫秒，5 次重複都很穩定（133–137 對 135–140 毫秒），原因不明。
-- **受力計算本身也快 8% 到 13%**，所以「受力階段所有執行緒都在工作、不受閒置核心影響」不成立。受力計算占整步 78% 到 98%（N ≥ 10⁶ 為 95% 以上），整步的改善主要來自這裡。原因還不清楚：`cpu-monitor.csv` 每秒取樣一次，太粗，看不出階段內的時脈變化。只能看到預設執行中，有 15% 的取樣至少一個使用中核心低於 2 GHz，active 是 5%。
+- **受力計算本身也快 8% 到 13%**，所以至少在這個設定下，「受力階段所有執行緒都在工作、不受閒置核心影響」不成立（Q4 的設定不受影響，見下節）。受力計算占整步 78% 到 98%（N ≥ 10⁶ 為 95% 以上），整步的改善主要來自這裡。原因還不清楚：`cpu-monitor.csv` 每秒取樣一次，太粗，看不出階段內的時脈變化。只能看到預設執行中，有 15% 的取樣至少一個使用中核心低於 2 GHz，active 是 5%。
 - **GPU 對 CPU 的倍數**（全 GPU `sort+warp` 用 `q3-full`）：
 
   | N | GPU `sort+warp` 對 CPU 16 執行緒：`q3-full` → active | 混合 `sort+warp`（active）對 CPU active |
@@ -44,7 +44,20 @@
   | 3×10⁶ | 52–79 → 47–72 倍 | 10.5–22.1 倍 |
 
   結論不變，但報告中 GPU 對 CPU 的倍數應該用 active 的基準。循序版本只用一個執行緒，全 GPU（`--build gpu`）不使用 OpenMP 多執行緒，兩者都不受這個設定影響，沿用 `q3-full`。
-- Q2、Q4 的 CPU 受力時間是在預設等待策略下量的，可能同樣高估約 10%；Q2、Q4 的比較都是同一次執行裡的相對比較，但絕對時間與加速比要註明這點。
+- Q2、Q4 的 CPU 受力時間也是在預設等待策略下量的。Q4 另外實測過不受影響（下節）；Q2 沒有驗證，報告要寫成限制。
+
+## Q4 的設定不受影響
+
+Q4（#24 的 [`q4-full`](../q4-full/analysis.md)）同樣沒有加 `OMP_WAIT_POLICY=active`，但它的設定是 `--build lock --com level --force dynamic --force-order morton --chunk 256`，和這裡的 CPU 基準（`--build morton --force guided`）不同。2026-12-15 13:43 在 nol-5090 另外手動比較（機器閒置，load average 0.34）：plummer、N = 10⁶、θ = 0.5 與 1.0、1／8／16 執行緒，`--steps 4 --warmup 1`，每組預設與 active 交錯各跑 3 次，用同一份原始碼以 g++ 13.4.0 編譯。原始紀錄在 `q4-wait-policy-check.csv`（受力階段每步時間的中位數，秒）。
+
+| θ | 執行緒 | 受力（毫秒，預設 → active） | 平行效率 |
+|---|---|---|---|
+| 0.5 | 8 | 965 → 966（+0.1%） | 97% → 96% |
+| 0.5 | 16 | 584 → 578（−1.1%） | 80% → 80% |
+| 1.0 | 8 | 166 → 165（−0.8%） | 95% → 95% |
+| 1.0 | 16 | 104 → 105（+1.0%） | 76% → 75% |
+
+差距都在 ±1% 以內，16 執行緒的效率也和 `q4-full` 一致（θ = 0.5 為 80–83%、θ = 1.0 為 75–77%），所以 Q4 不需要重跑。等待策略的影響和設定有關，原因還不清楚：這裡的 CPU 基準用 morton 建樹與 guided 受力，Q4 用 lock 與 dynamic。Q2 也有 guided，是否受影響沒有驗證。
 
 ## 穩定性與干擾
 
@@ -62,6 +75,8 @@
 | `gpu-monitor.csv`、`cpu-monitor.csv` | 每秒的 GPU／CPU 時脈、功耗、溫度（`scripts/monitor.sh`） |
 | `meta.json` | `run_q3.py` 的 meta。`compiler` 欄記成 g++ 11.4.0，原因同 #14：`d1c34c8` 讀的是系統預設的 `g++ --version`，實際執行檔是 g++ 13.4.0 編的（`readelf -p .comment bh`：`GCC: (Ubuntu 13.4.0-6ubuntu1~22~ppa2) 13.4.0`）。`git_dirty` 為 true 只是因為這兩份設定檔當時還沒有加入版本控制，原始碼和 `d1c34c8` 相同 |
 | `q3-cpu-*-rtx5090.log` | 執行輸出 |
+
+`q4-wait-policy-check.csv` 只在這個資料夾：Q4 設定的等待策略對照（見上節），36 次手動執行。
 
 環境紀錄見 [`../q3-full-rtx5090/system.txt`](../q3-full-rtx5090/system.txt)。`python3 scripts/analyze_q3.py docs/results/q3-cpu-active-rtx5090` 可以產生這組的 `scaling.csv`；它只有 CPU 設定，加速比欄位只有對自己的 1.0，上面的倍數是另外和 `q3-full`、`q3-hybrid-active` 的 `scaling.csv` 相除得到。
 
