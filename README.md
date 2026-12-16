@@ -18,7 +18,7 @@ NYCU Parallel Programming (2026 Fall) 期末專題：三維重力 Barnes-Hut N �
 | 粒子依 Morton 順序重排（`--reorder`） | 完成 |
 | CPU 共用平行 prefix sum、穩定 radix sort | 完成 |
 | OpenMP：受力計算 static / dynamic / guided / costzones | 完成 |
-| Q2 負載量測、自動化實驗與繪圖 | 完成工具與本機驗證；正式硬體實驗待執行 |
+| Q2 負載量測、自動化實驗與繪圖 | 完成，實驗機器結果見 [docs/results/q2-full](docs/results/q2-full/analysis.md) |
 | CUDA：邊界框（reduction）、積分、受力計算基本版（每個 thread 一個粒子）、SoA 配置 | 完成 |
 | CUDA：混合版本（CPU 建樹與質心計算後傳到 GPU，分段計時） | 完成 |
 | CUDA：prefix sum、radix sort（自行實作，含單元測試） | 完成 |
@@ -129,7 +129,7 @@ experiments/
   q1-local.json     Q1 本機設定
   q1-full.json      Q1 實驗機器設定
   q2-local.json     本機 Q2 實驗設定
-  q2-full.json      正式硬體完整實驗設定（待執行）
+  q2-full.json      Q2 實驗機器設定
   com-local.json    質心計算實驗設定
   com-full.json     質心計算實驗機器設定
   q4-local.json     Q4 本機設定（只用循序受力計算）
@@ -178,6 +178,7 @@ python3 scripts/analyze_q2.py --input results/q2-local --output docs/results/q2-
 比較時同時檢查完整受力時間與 λ；λ 較低不一定代表整體較快。
 
 本機已完成 609 次 Q2 實驗，原始資料、環境、圖表與結果分析見 [docs/results/q2-local/analysis.md](docs/results/q2-local/analysis.md)。
+實驗機器（nol-5090）以 `q2-full.json` 跑的 2270 次結果與分析見 [docs/results/q2-full/analysis.md](docs/results/q2-full/analysis.md)：8 執行緒（全是 P 核）時 guided、static、costzones 的效率在 0.88 到 1.01；16 執行緒（8 P + 8 E）時 static 與 costzones 掉到 0.56 到 0.68，guided 與 chunk 256 的 dynamic 維持 0.74 到 0.84。costzones 的交互作用次數最平均（λ ≈ 1.000），但它讓 E 核做和 P 核一樣多的工作，8 與 16 執行緒時沒有一組比 guided 快。
 
 ### CUDA 後端（`src/cuda/`）
 
