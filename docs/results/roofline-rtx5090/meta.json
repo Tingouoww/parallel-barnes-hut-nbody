@@ -1,0 +1,8 @@
+{
+  "theta": 0.5,
+  "seed": 42,
+  "steps": 2,
+  "commit": "2f0b8b9dec9ae11f8920386bcf8fd3ffb7af257d",
+  "gpu": "NVIDIA GeForce RTX 5090, 580.196.07",
+  "ncu": "Version 2025.2.1.0 (build 35987062) (public-release)"
+}

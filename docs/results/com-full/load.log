@@ -1,0 +1,4 @@
+2026-12-14T21:18:25+08:00 load=5.24 3.94 3.27  4.2 Xorg; 2.1 MainThread; 0.8 chrome;
+2026-12-14T21:18:55+08:00 load=4.62 3.91 3.28  103 com_levels; 4.2 Xorg; 2.1 MainThread;
+2026-12-14T21:19:25+08:00 load=5.55 4.14 3.38 1775 com_levels; 4.2 Xorg; 2.1 MainThread;
+2026-12-14T21:19:55+08:00 load=7.14 4.67 3.58  4.2 Xorg; 2.1 MainThread; 0.8 chrome;

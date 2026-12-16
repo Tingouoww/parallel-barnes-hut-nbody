@@ -55,6 +55,10 @@ NCU_METRICS = [
     "l1tex__t_requests_pipe_lsu_mem_global_op_ld.sum",
 ]
 
+# Metrics another GPU generation names differently: the name in NCU_METRICS and the others to try.
+# Blackwell (GB20x) calls the DRAM read bytes dram__bytes_op_read.
+NCU_ALIASES = {"dram__bytes_read.sum": ["dram__bytes_op_read.sum"]}
+
 
 def cuda_args(build, force, threads):
     args = ["--backend", "cuda", "--build", build, "--force", force]
@@ -112,13 +116,17 @@ def profile(args, ncu, name, options, env):
     """Runs one ncu profile; returns its row for ncu.csv."""
     report = args.output / "ncu" / name
     experiment.run([ncu, "-k", "regex:force", "--launch-skip", "1", "--launch-count", "1",
-                    "--metrics", ",".join(NCU_METRICS), "-f", "-o", str(report),
+                    "--metrics", ",".join(NCU_METRICS + [a for v in NCU_ALIASES.values() for a in v]), "-f", "-o", str(report),
                     args.binary, "--quiet", "--seed", str(args.seed)] + options, env)
     # The C locale keeps ncu from grouping digits in the numbers.
     raw = experiment.run([ncu, "--import", f"{report}.ncu-rep", "--csv", "--page", "raw", "--print-units", "base"],
                          dict(env, LC_ALL="C"))
     header, _units, values = list(csv.reader(raw.splitlines()))[:3]
     found = dict(zip(header, values))
+    for metric, aliases in NCU_ALIASES.items():
+        present = [a for a in aliases if a in found]
+        if metric not in found and present:
+            found[metric] = found[present[0]]
     missing = [m for m in NCU_METRICS if m not in found]
     if missing:
         raise SystemExit(f"ncu did not report {', '.join(missing)} for {name}")
